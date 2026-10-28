@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторный практикум: Медицинские приборы (SimCad)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f5;
+            color: #2c3e50;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #1a252f;
+            border-bottom: 3px solid #27ae60;
+            padding-bottom: 15px;
+            margin-bottom: 5px;
+        }
+        .header-info {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .lab-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 40px;
+            background: #f4f9f9;
+            padding: 10px 15px;
+            border-left: 5px solid #2980b9;
+            border-radius: 0 8px 8px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .lab-header h2 {
+            margin: 0;
+            color: #2980b9;
+            font-size: 1.3em;
+        }
+        .export-btn {
+            background-color: #16a085;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .export-btn:hover {
+            background-color: #1abc9c;
+        }
+        .lab-card {
+            background: #fdfdfd;
+            border: 1px solid #dce4ec;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .components {
+            font-size: 0.9em;
+            color: #34495e;
+            background: #e8f4f8;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+        }
+        /* Блок задания */
+        .task {
+            margin-bottom: 15px;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #eee;
+            border-left: 4px solid #f39c12;
+            border-radius: 4px;
+        }
+        .task-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        input[type="checkbox"] {
+            margin-top: 6px;
+            transform: scale(1.3);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .task-text {
+            font-weight: 500;
+            flex-grow: 1;
+        }
+        
+        /* Зона для скриншота */
+        .upload-zone {
+            margin-top: 10px;
+            margin-left: 35px;
+            border: 2px dashed #bdc3c7;
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+            background: #fafbfc;
+            transition: all 0.3s;
+            position: relative;
+            outline: none; /* Для фокуса */
+        }
+        /* Подсветка при фокусе (чтобы знать, куда вставлять Ctrl+V) */
+        .upload-zone:focus-within, .upload-zone.focused {
+            border-color: #3498db;
+            background: #ebf5fb;
+            box-shadow: 0 0 8px rgba(52, 152, 219, 0.3);
+        }
+        .upload-zone.dragover {
+            border-color: #27ae60;
+            background: #eafaf1;
+        }
+        .upload-zone input[type="file"] {
+            display: none;
+        }
+        .upload-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .upload-btn, .paste-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            background: #ecf0f1;
+            color: #2c3e50;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .upload-btn:hover, .paste-btn:hover {
+            background: #e0e6ed;
+        }
+        .paste-btn {
+            background: #e8f4f8;
+            border-color: #a3d1e8;
+            color: #2980b9;
+        }
+        .paste-btn:hover {
+            background: #d1eaf6;
+        }
+        .img-preview {
+            max-width: 100%;
+            max-height: 250px;
+            margin-top: 15px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            display: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .remove-img {
+            display: none;
+            margin-top: 10px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+        .remove-img:hover {
+            background: #c0392b;
+        }
+
+        /* Таблицы */
+        .measure-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+            background: #fff;
+        }
+        .measure-table th, .measure-table td {
+            border: 1px solid #bdc3c7;
+            padding: 10px;
+            text-align: center;
+        }
+        .measure-table th {
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        .measure-table input[type="text"], .measure-table input[type="number"] {
+            width: 80%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+            font-family: inherit;
+        }
+        .measure-table input:focus {
+            border-color: #27ae60;
+            outline: none;
+            box-shadow: 0 0 5px rgba(39, 174, 96, 0.3);
+        }
+        .save-btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 40px;
+            transition: background 0.3s, transform 0.1s;
+        }
+        .save-btn:hover {
+            background-color: #219150;
+        }
+        .save-btn:active {
+            transform: scale(0.98);
+        }
+        .completed {
+            text-decoration: line-through;
+            color: #95a5a6;
+        }
+        #status-msg {
+            text-align: center;
+            color: #27ae60;
+            font-weight: bold;
+            margin-top: 15px;
+            font-size: 1.1em;
+            height: 25px;
+        }
+    </style>
+    <!-- Подключение библиотеки для создания настоящего DOCX -->
+    <script src="https://cdn.jsdelivr.net/npm/html-docx-js/dist/html-docx.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <h1>Лабораторный практикум</h1>
+    <div class="header-info">
+        <strong>Дисциплина:</strong> Медицинские приборы, аппараты и системы (ФИ341)<br>
+        <strong>Среда моделирования:</strong> SimCad (Виртуальная лаборатория)
+    </div>
+
+    <!-- ЛАБОРАТОРНАЯ 1 -->
+    <div class="lab-card" id="lab-1">
+        <div class="lab-header">
+            <h2>Лабораторная работа №1. Основы съема биопотенциалов</h2>
+            <button class="export-btn" onclick="exportToDocx(1, 'Основы съема биопотенциалов')">📥 Скачать отчет (DOCX)</button>
+        </div>
+        <div class="components">🔧 Компоненты: Крона 9V, Резисторы, Мультиметр, Провода</div>
+        
+        <div class="task">
+            <div class="task-row">
+                <input type="checkbox" class="task-check">
+                <span class="task-text"><strong>Задание 1:</strong> Соберите простейший делитель напряжения на двух резисторах R1 = 1 кОм и R2 = 1 кОм. Подключите источник питания 9V.</span>
+            </div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+
+        <div class="task">
+            <div class="task-row">
+                <input type="checkbox" class="task-check">
+                <span class="task-text"><strong>Задание 2:</strong> Подключите мультиметр параллельно R2. Замерьте падение напряжения и занесите в таблицу.</span>
+            </div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 3:</strong> Измените номинал R2 на 2 кОм. Замерьте напряжение на R2. Занесите в таблицу.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 4:</strong> Измените номинал R2 на 10 кОм. Замерьте напряжение на R2. Занесите в таблицу.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 5:</strong> Соберите цепь, имитирующую входной импеданс прибора. Подключите последовательно с делителем резистор R3 = 100 Ом.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 6:</strong> Замерьте падение напряжения на резисторе R3. Занесите в таблицу.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 7:</strong> Рассчитайте теоретическое напряжение на R2 для каждого случая (U2 = Uвх * (R2 / (R1+R2))).</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 8:</strong> Сравните теоретические и практические (снятые с мультиметра) значения.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 9:</strong> Сделайте вывод о том, как входное сопротивление прибора влияет на точность съема биопотенциалов.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 10:</strong> Сделайте скриншот финальной схемы для отчета.</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+
+        <table class="measure-table">
+            <thead>
+                <tr>
+                    <th>Параметр</th>
+                    <th>R2 = 1 кОм</th>
+                    <th>R2 = 2 кОм</th>
+                    <th>R2 = 10 кОм</th>
+                    <th>С резистором R3 (100 Ом)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>U на R2 (В)</strong></td>
+                    <td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td>
+                    <td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td>
+                    <td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td>
+                    <td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td>
+                </tr>
+                <tr>
+                    <td><strong>U на R3 (В)</strong></td>
+                    <td>-</td><td>-</td><td>-</td>
+                    <td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ЛАБОРАТОРНАЯ 2 -->
+    <div class="lab-card" id="lab-2">
+        <div class="lab-header">
+            <h2>Лабораторная работа №2. Схемы световой сигнализации</h2>
+            <button class="export-btn" onclick="exportToDocx(2, 'Схемы световой сигнализации')">📥 Скачать отчет (DOCX)</button>
+        </div>
+        <div class="components">🔧 Компоненты: Крона 9V, Ключ, Лампа, Резисторы, Мультиметр</div>
+        
+        <div class="task">
+            <div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 1:</strong> Соберите цепь: Крона 9V -> Ключ -> Резистор 330 Ом -> Лампа.</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 2:</strong> Замкните ключ. Замерьте ток в цепи с резистором 330 Ом.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 3:</strong> Замените резистор на 1 кОм. Замерьте ток в цепи.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 4:</strong> Замерьте напряжение на лампе в обоих случаях.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 5:</strong> Добавьте в цепь второй ключ. Смоделируйте схему «И».</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 6:</strong> Смоделируйте схему «ИЛИ».</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 7:</strong> Рассчитайте мощность на резисторе 330 Ом (P = I² * R).</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 8:</strong> Рассчитайте мощность на резисторе 1 кОм.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 9:</strong> Объясните необходимость ограничения тока для светодиодов.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 10:</strong> Приложите скриншот схемы «И».</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+
+        <table class="measure-table">
+            <thead>
+                <tr><th>Параметр</th><th>Резистор 330 Ом</th><th>Резистор 1 кОм</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>Ток в цепи (мА)</strong></td><td><input type="number" step="0.1" class="save-input" placeholder="0.0"></td><td><input type="number" step="0.1" class="save-input" placeholder="0.0"></td></tr>
+                <tr><td><strong>Напряжение на лампе (В)</strong></td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td></tr>
+                <tr><td><strong>Мощность (Вт)</strong></td><td><input type="number" step="0.001" class="save-input" placeholder="0.000"></td><td><input type="number" step="0.001" class="save-input" placeholder="0.000"></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ЛАБОРАТОРНАЯ 3 -->
+    <div class="lab-card" id="lab-3">
+        <div class="lab-header">
+            <h2>Лабораторная работа №3. Управление нагревательными элементами</h2>
+            <button class="export-btn" onclick="exportToDocx(3, 'Управление нагревательными элементами')">📥 Скачать отчет (DOCX)</button>
+        </div>
+        <div class="components">🔧 Компоненты: Крона 9V, Потенциометр, IRF540N, Лампа</div>
+        
+        <div class="task">
+            <div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 1:</strong> Соберите схему управления нагрузкой (лампа) через MOSFET IRF540N.</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 2:</strong> Затвор подключите к потенциометру (имитация датчика температуры).</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 3:</strong> Установите минимальное свечение. Замерьте Vgs.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 4:</strong> Установите среднее свечение. Замерьте Vgs и ток.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 5:</strong> Установите максимальное свечение. Замерьте Vgs и ток.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 6:</strong> Заполните таблицу зависимости тока от напряжения.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 7:</strong> Определите пороговое напряжение (Vth).</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 8:</strong> Объясните, как MOSFET регулирует мощность нагревателя.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 9:</strong> Что будет при превышении напряжения на затворе?</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 10:</strong> Скриншот схемы с максимальным свечением.</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+
+        <table class="measure-table">
+            <thead><tr><th>Положение</th><th>Vgs (В)</th><th>Ток (А/мА)</th><th>Свечение</th></tr></thead>
+            <tbody>
+                <tr><td>Мин.</td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td><td><input type="text" class="save-input" placeholder="..."></td></tr>
+                <tr><td>Среднее</td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td><td><input type="text" class="save-input" placeholder="..."></td></tr>
+                <tr><td>Макс.</td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td><td><input type="text" class="save-input" placeholder="..."></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ЛАБОРАТОРНАЯ 4 -->
+    <div class="lab-card" id="lab-4">
+        <div class="lab-header">
+            <h2>Лабораторная работа №4. Имитация датчика давления (Реле)</h2>
+            <button class="export-btn" onclick="exportToDocx(4, 'Имитация датчика давления')">📥 Скачать отчет (DOCX)</button>
+        </div>
+        <div class="components">🔧 Компоненты: Крона 9V, Потенциометр, Реле, Лампа, Мультиметр</div>
+        
+        <div class="task">
+            <div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 1:</strong> Соберите схему с потенциометром и обмоткой реле.</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 2:</strong> Зафиксируйте напряжение срабатывания реле.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 3:</strong> Зафиксируйте напряжение отпускания реле.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 4:</strong> Рассчитайте гистерезис.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 5:</strong> Подключите лампу к контактам реле.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 6:</strong> Замерьте напряжение на нагрузке после реле.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 7:</strong> Объясните роль порогового устройства в тонометрах.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 8:</strong> Зачем нужен гистерезис?</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 9:</strong> Смоделируйте «критическое давление» (постоянное свечение).</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 10:</strong> Скриншот в момент срабатывания реле.</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+
+        <table class="measure-table">
+            <thead><tr><th>Параметр</th><th>Значение</th></tr></thead>
+            <tbody>
+                <tr><td>Напряжение срабатывания (В)</td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td></tr>
+                <tr><td>Напряжение отпускания (В)</td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td></tr>
+                <tr><td>Напряжение на нагрузке (В)</td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ЛАБОРАТОРНАЯ 5 -->
+    <div class="lab-card" id="lab-5">
+        <div class="lab-header">
+            <h2>Лабораторная работа №5. Цифровая индикация</h2>
+            <button class="export-btn" onclick="exportToDocx(5, 'Цифровая индикация')">📥 Скачать отчет (DOCX)</button>
+        </div>
+        <div class="components">🔧 Компоненты: Arduino, Дисплей 7сег., Ключи, Резисторы</div>
+        
+        <div class="task">
+            <div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 1:</strong> Подключите 7-сегментный дисплей.</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 2:</strong> Отобразите цифру «0».</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 3:</strong> Отобразите цифру «8» (тест сегментов).</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 4:</strong> Подайте сигнал для цифры «1».</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 5:</strong> Подайте сигнал для цифры «5».</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 6:</strong> Заполните таблицу состояний ключей (A, B, C, D).</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 7:</strong> Смоделируйте мигание 0-1-2.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 8:</strong> Принцип мультиплексирования.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 9:</strong> Сравните 7-сегментные и ЖК-экраны.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 10:</strong> Скриншот с цифрой «5».</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+
+        <table class="measure-table">
+            <thead><tr><th>Цифра</th><th>Ключ A</th><th>Ключ B</th><th>Ключ C</th><th>Ключ D</th></tr></thead>
+            <tbody>
+                <tr><td>0</td><td><input type="number" class="save-input" placeholder="0/1"></td><td><input type="number" class="save-input" placeholder="0/1"></td><td><input type="number" class="save-input" placeholder="0/1"></td><td><input type="number" class="save-input" placeholder="0/1"></td></tr>
+                <tr><td>1</td><td><input type="number" class="save-input" placeholder="0/1"></td><td><input type="number" class="save-input" placeholder="0/1"></td><td><input type="number" class="save-input" placeholder="0/1"></td><td><input type="number" class="save-input" placeholder="0/1"></td></tr>
+                <tr><td>5</td><td><input type="number" class="save-input" placeholder="0/1"></td><td><input type="number" class="save-input" placeholder="0/1"></td><td><input type="number" class="save-input" placeholder="0/1"></td><td><input type="number" class="save-input" placeholder="0/1"></td></tr>
+                <tr><td>8</td><td><input type="number" class="save-input" placeholder="0/1"></td><td><input type="number" class="save-input" placeholder="0/1"></td><td><input type="number" class="save-input" placeholder="0/1"></td><td><input type="number" class="save-input" placeholder="0/1"></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ЛАБОРАТОРНАЯ 6 -->
+    <div class="lab-card" id="lab-6">
+        <div class="lab-header">
+            <h2>Лабораторная работа №6. Регистрация сигналов (Звук)</h2>
+            <button class="export-btn" onclick="exportToDocx(6, 'Регистрация сигналов')">📥 Скачать отчет (DOCX)</button>
+        </div>
+        <div class="components">🔧 Компоненты: Arduino, Динамик, Потенциометр, Ключ</div>
+        
+        <div class="task">
+            <div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 1:</strong> Подключите динамик к Arduino.</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 2:</strong> Короткий звук при замыкании ключа.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 3:</strong> Подключите потенциометр к аналоговому входу.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 4:</strong> Настройте изменение частоты звука от потенциометра.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 5:</strong> Замерьте напряжение на входе (минимум).</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 6:</strong> Замерьте напряжение на входе (максимум).</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 7:</strong> Замерьте напряжение на входе (среднее).</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 8:</strong> Звуковой отклик в пульсоксиметрах.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 9:</strong> Смоделируйте прерывистый сигнал тревоги.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 10:</strong> Скриншот схемы.</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+
+        <table class="measure-table">
+            <thead><tr><th>Положение</th><th>Напряжение (В)</th><th>Характер звука</th></tr></thead>
+            <tbody>
+                <tr><td>Минимум</td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td><td><input type="text" class="save-input" placeholder="..."></td></tr>
+                <tr><td>Середина</td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td><td><input type="text" class="save-input" placeholder="..."></td></tr>
+                <tr><td>Максимум</td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td><td><input type="text" class="save-input" placeholder="..."></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ЛАБОРАТОРНАЯ 7 -->
+    <div class="lab-card" id="lab-7">
+        <div class="lab-header">
+            <h2>Лабораторная работа №7. Защита оборудования (E-Stop)</h2>
+            <button class="export-btn" onclick="exportToDocx(7, 'Защита оборудования')">📥 Скачать отчет (DOCX)</button>
+        </div>
+        <div class="components">🔧 Компоненты: Крона 9V, Ключ (E-Stop), Лампа, Резистор, Мультиметр</div>
+        
+        <div class="task">
+            <div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 1:</strong> Соберите схему с кнопкой «Аварийное отключение».</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 2:</strong> Замерьте ток в нормальном режиме.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 3:</strong> Замерьте напряжение на разомкнутом ключе.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 4:</strong> Поставьте резистор 1 Ом. Замерьте ток.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 5:</strong> Рассчитайте ток короткого замыкания.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 6:</strong> Смоделируйте КЗ.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 7:</strong> Предложите схему защиты.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 8:</strong> Роль гальванической развязки.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 9:</strong> Назначение E-Stop в МРТ.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 10:</strong> Скриншот аварийной схемы.</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+
+        <table class="measure-table">
+            <thead><tr><th>Режим</th><th>Ток (мА)</th><th>Напряжение (В)</th></tr></thead>
+            <tbody>
+                <tr><td>Нормальный</td><td><input type="number" step="0.1" class="save-input" placeholder="0.0"></td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td></tr>
+                <tr><td>1 Ом</td><td><input type="number" step="0.1" class="save-input" placeholder="0.0"></td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td></tr>
+                <tr><td>Разрыв</td><td><input type="number" step="0.1" class="save-input" placeholder="0.0"></td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ЛАБОРАТОРНАЯ 8 -->
+    <div class="lab-card" id="lab-8">
+        <div class="lab-header">
+            <h2>Лабораторная работа №8. Реле и MOSFET</h2>
+            <button class="export-btn" onclick="exportToDocx(8, 'Реле и MOSFET')">📥 Скачать отчет (DOCX)</button>
+        </div>
+        <div class="components">🔧 Компоненты: Крона 9V, Реле, IRF540N, Потенциометр, Лампа</div>
+        
+        <div class="task">
+            <div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 1:</strong> MOSFET управляет реле.</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 2:</strong> Регулировка потенциометром.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 3:</strong> Замер напряжения срабатывания.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 4:</strong> Подключение лампы.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 5:</strong> Ток обмотки реле.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 6:</strong> Ток нагрузки.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 7:</strong> Сравнить токи.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 8:</strong> Роль реле в рентгене.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 9:</strong> Ток удержания.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 10:</strong> Скриншот с реле.</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+
+        <table class="measure-table">
+            <thead><tr><th>Параметр</th><th>Значение</th></tr></thead>
+            <tbody>
+                <tr><td>Напряжение срабатывания (В)</td><td><input type="number" step="0.01" class="save-input" placeholder="0.00"></td></tr>
+                <tr><td>Ток обмотки (мА)</td><td><input type="number" step="0.1" class="save-input" placeholder="0.0"></td></tr>
+                <tr><td>Ток нагрузки (мА)</td><td><input type="number" step="0.1" class="save-input" placeholder="0.0"></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ЛАБОРАТОРНАЯ 9 -->
+    <div class="lab-card" id="lab-9">
+        <div class="lab-header">
+            <h2>Лабораторная работа №9. Пульсометр</h2>
+            <button class="export-btn" onclick="exportToDocx(9, 'Пульсометр')">📥 Скачать отчет (DOCX)</button>
+        </div>
+        <div class="components">🔧 Компоненты: Arduino, Ключ, Лампа, Дисплей</div>
+        
+        <div class="task">
+            <div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 1:</strong> Сборка с датчиком пульса.</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 2:</strong> Отображение «1».</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 3:</strong> Лампа вспыхивает.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 4:</strong> Счетчик нажатий.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 5:</strong> 5 нажатий, фиксация.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 6:</strong> Сброс.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 7:</strong> Остановка сердца (0).</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 8:</strong> Фильтрация помех.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 9:</strong> Звуковой сигнал.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 10:</strong> Скриншот счетчика.</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+
+        <table class="measure-table">
+            <thead><tr><th>Нажатие</th><th>Дисплей</th><th>Лампа</th></tr></thead>
+            <tbody>
+                <tr><td>1</td><td><input type="number" class="save-input" placeholder="..."></td><td><input type="text" class="save-input" placeholder="Да/Нет"></td></tr>
+                <tr><td>2</td><td><input type="number" class="save-input" placeholder="..."></td><td><input type="text" class="save-input" placeholder="Да/Нет"></td></tr>
+                <tr><td>3</td><td><input type="number" class="save-input" placeholder="..."></td><td><input type="text" class="save-input" placeholder="Да/Нет"></td></tr>
+                <tr><td>4</td><td><input type="number" class="save-input" placeholder="..."></td><td><input type="text" class="save-input" placeholder="Да/Нет"></td></tr>
+                <tr><td>5</td><td><input type="number" class="save-input" placeholder="..."></td><td><input type="text" class="save-input" placeholder="Да/Нет"></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ЛАБОРАТОРНАЯ 10 -->
+    <div class="lab-card" id="lab-10">
+        <div class="lab-header">
+            <h2>Лабораторная работа №10. Итоговый проект</h2>
+            <button class="export-btn" onclick="exportToDocx(10, 'Итоговый проект')">📥 Скачать отчет (DOCX)</button>
+        </div>
+        <div class="components">🔧 Компоненты: Все элементы</div>
+        
+        <div class="task">
+            <div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 1:</strong> Комплексная схема (датчик, Arduino, дисплей).</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 2:</strong> Аварийная сигнализация.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 3:</strong> Логика срабатывания.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 4:</strong> Звук тревоги.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 5:</strong> Порог срабатывания.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 6:</strong> Отключение тревоги.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 7:</strong> Адаптация под температуру/давление.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 8:</strong> Текстовый отчет.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 9:</strong> Погрешности.</span></div></div>
+        <div class="task"><div class="task-row"><input type="checkbox" class="task-check"><span class="task-text"><strong>Задание 10:</strong> Скриншот «Тревога».</span></div>
+            <div class="upload-zone" tabindex="0" ondrop="handleDrop(event, this)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onfocus="this.classList.add('focused')" onblur="this.classList.remove('focused')" onpaste="handlePaste(event, this)">
+                <div class="upload-actions">
+                    <label class="upload-btn">📸 Выбрать файл <input type="file" accept="image/*" onchange="handleFileSelect(event, this)"></label>
+                    <button class="paste-btn" type="button" onclick="pasteFromClipboard(this)">📋 Вставить из буфера (Ctrl+V)</button>
+                </div>
+                <img class="img-preview" src="" alt="Скриншот">
+                <button class="remove-img" onclick="removeImage(this)">Удалить фото</button>
+            </div>
+        </div>
+
+        <table class="measure-table">
+            <thead><tr><th>Параметр</th><th>Значение</th><th>Ед. изм.</th></tr></thead>
+            <tbody>
+                <tr><td>Порог тревоги</td><td><input type="number" step="0.01" class="save-input" placeholder="..."></td><td><input type="text" class="save-input" placeholder="..."></td></tr>
+                <tr><td>Показание дисплея</td><td><input type="number" step="0.01" class="save-input" placeholder="..."></td><td><input type="text" class="save-input" placeholder="..."></td></tr>
+                <tr><td>Время реакции</td><td><input type="number" step="0.01" class="save-input" placeholder="..."></td><td>сек</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <button class="save-btn" onclick="saveProgress()">💾 Сохранить весь прогресс (данные и фото)</button>
+    <p id="status-msg"></p>
+</div>
+
+<script>
+    // ==========================================
+    // 1. ЛОГИКА РАБОТЫ С ИЗОБРАЖЕНИЯМИ И БУФЕРОМ
+    // ==========================================
+    
+    // Обработка вставки из буфера (Ctrl+V)
+    function handlePaste(event, zone) {
+        const items = (event.clipboardData || event.originalEvent.clipboardData).items;
+        for (let index in items) {
+            const item = items[index];
+            if (item.kind === 'file' && item.type.startsWith('image/')) {
+                const blob = item.getAsFile();
+                processImage(blob, zone);
+                event.preventDefault(); // Предотвращаем стандартную вставку
+                return;
+            }
+        }
+        alert("В буфере обмена нет изображения. Пожалуйста, сделайте скриншот (например, Win+Shift+S) и нажмите Ctrl+V.");
+    }
+
+    // Обработка кнопки "Вставить из буфера"
+    async function pasteFromClipboard(btn) {
+        try {
+            const clipboardItems = await navigator.clipboard.read();
+            let imageFound = false;
+            
+            for (const item of clipboardItems) {
+                for (const type of item.types) {
+                    if (type.startsWith('image/')) {
+                        const blob = await item.getType(type);
+                        const zone = btn.closest('.upload-zone');
+                        processImage(blob, zone);
+                        imageFound = true;
+                        break;
+                    }
+                }
+                if (imageFound) break;
+            }
+            if (!imageFound) {
+                alert("В буфере обмена нет изображения. Сделайте скриншот и попробуйте снова.");
+            }
+        } catch (err) {
+            // Если браузер не поддерживает API или нет разрешения, просим использовать Ctrl+V
+            alert("Браузер заблокировал доступ к буферу обмена. Пожалуйста, кликните в серую зону и нажмите Ctrl+V вручную.");
+        }
+    }
+
+    function handleFileSelect(event, input) {
+        const file = event.target.files[0];
+        if (file) processImage(file, input.closest('.upload-zone'));
+    }
+
+    function handleDragOver(event) {
+        event.preventDefault();
+        event.currentTarget.classList.add('dragover');
+    }
+    function handleDragLeave(event) {
+        event.currentTarget.classList.remove('dragover');
+    }
+    function handleDrop(event, zone) {
+        event.preventDefault();
+        zone.classList.remove('dragover');
+        const file = event.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) {
+            processImage(file, zone);
+        }
+    }
+
+    // Универсальная функция обработки изображения (из файла или буфера)
+    function processImage(fileOrBlob, zone) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const MAX_WIDTH = 600;
+                const MAX_HEIGHT = 400;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > height) {
+                    if (width > MAX_WIDTH) {
+                        height *= MAX_WIDTH / width;
+                        width = MAX_WIDTH;
+                    }
+                } else {
+                    if (height > MAX_HEIGHT) {
+                        width *= MAX_HEIGHT / height;
+                        height = MAX_HEIGHT;
+                    }
+                }
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(img, 0, 0, width, height);
+                
+                const compressedBase64 = canvas.toDataURL('image/jpeg', 0.6);
+
+                const preview = zone.querySelector('.img-preview');
+                const removeBtn = zone.querySelector('.remove-img');
+                const uploadBtn = zone.querySelector('.upload-btn');
+                const pasteBtn = zone.querySelector('.paste-btn');
+                
+                preview.src = compressedBase64;
+                preview.style.display = 'block';
+                removeBtn.style.display = 'inline-block';
+                uploadBtn.style.display = 'none';
+                pasteBtn.style.display = 'none';
+            }
+            img.src = e.target.result;
+        }
+        reader.readAsDataURL(fileOrBlob);
+    }
+
+    function removeImage(btn) {
+        const zone = btn.parentElement;
+        const preview = zone.querySelector('.img-preview');
+        const uploadBtn = zone.querySelector('.upload-btn');
+        const pasteBtn = zone.querySelector('.paste-btn');
+        const fileInput = zone.querySelector('input[type="file"]');
+        
+        preview.src = '';
+        preview.style.display = 'none';
+        btn.style.display = 'none';
+        uploadBtn.style.display = 'inline-flex';
+        pasteBtn.style.display = 'inline-flex';
+        fileInput.value = '';
+    }
+
+    // ==========================================
+    // 2. СОХРАНЕНИЕ И ЗАГРУЗКА ПРОГРЕССА
+    // ==========================================
+    document.addEventListener("DOMContentLoaded", () => {
+        // Чек-боксы
+        document.querySelectorAll('.task-check').forEach((cb, index) => {
+            const savedState = localStorage.getItem('med_lab_check_' + index);
+            if (savedState === 'true') {
+                cb.checked = true;
+                cb.parentElement.querySelector('.task-text').classList.add('completed');
+            }
+            cb.addEventListener('change', function() {
+                const span = this.parentElement.querySelector('.task-text');
+                if(this.checked) span.classList.add('completed');
+                else span.classList.remove('completed');
+            });
+        });
+
+        // Данные таблиц
+        document.querySelectorAll('.save-input').forEach((input, index) => {
+            const savedValue = localStorage.getItem('med_lab_input_' + index);
+            if (savedValue) input.value = savedValue;
+        });
+
+        // Картинки
+        document.querySelectorAll('.upload-zone').forEach((zone, index) => {
+            const savedImg = localStorage.getItem('med_lab_img_' + index);
+            if (savedImg) {
+                const preview = zone.querySelector('.img-preview');
+                const removeBtn = zone.querySelector('.remove-img');
+                const uploadBtn = zone.querySelector('.upload-btn');
+                const pasteBtn = zone.querySelector('.paste-btn');
+                
+                preview.src = savedImg;
+                preview.style.display = 'block';
+                removeBtn.style.display = 'inline-block';
+                uploadBtn.style.display = 'none';
+                pasteBtn.style.display = 'none';
+            }
+        });
+    });
+
+    function saveProgress() {
+        document.querySelectorAll('.task-check').forEach((cb, index) => {
+            localStorage.setItem('med_lab_check_' + index, cb.checked);
+        });
+
+        document.querySelectorAll('.save-input').forEach((input, index) => {
+            localStorage.setItem('med_lab_input_' + index, input.value);
+        });
+
+        document.querySelectorAll('.upload-zone').forEach((zone, index) => {
+            const preview = zone.querySelector('.img-preview');
+            if (preview.style.display === 'block' && preview.src) {
+                localStorage.setItem('med_lab_img_' + index, preview.src);
+            } else {
+                localStorage.removeItem('med_lab_img_' + index);
+            }
+        });
+        
+        const msg = document.getElementById('status-msg');
+        msg.innerText = "✅ Весь прогресс сохранен!";
+        setTimeout(() => { msg.innerText = ""; }, 4000);
+    }
+
+    // ==========================================
+    // 3. ЭКСПОРТ В НАСТОЯЩИЙ DOCX
+    // ==========================================
+    function exportToDocx(labNumber, labTitle) {
+        const labCard = document.getElementById('lab-' + labNumber);
+        const tasks = labCard.querySelectorAll('.task');
+        
+        let htmlContent = `
+            <h1 style="text-align: center;">Отчет по лабораторной работе №${labNumber}</h1>
+            <p><strong>Дисциплина:</strong> Медицинские приборы, аппараты и системы</p>
+            <p><strong>Тема:</strong> ${labTitle}</p>
+            <hr>
+        `;
+
+        tasks.forEach((task, index) => {
+            const isChecked = task.querySelector('.task-check').checked;
+            const text = task.querySelector('.task-text').innerText.replace(/<[^>]*>/g, ''); 
+            const imgPreview = task.querySelector('.img-preview');
+            
+            if (isChecked || (imgPreview && imgPreview.src && imgPreview.style.display === 'block')) {
+                htmlContent += `<div style="margin-bottom: 15px;">`;
+                htmlContent += `<p style="font-weight: bold; margin-bottom: 5px;">[${isChecked ? 'X' : ' '}] ${text}</p>`;
+                
+                if (imgPreview && imgPreview.src && imgPreview.style.display === 'block') {
+                    htmlContent += `<div style="text-align: center; margin: 10px 0;"><img src="${imgPreview.src}" style="max-width: 500px; height: auto;"></div>`;
+                }
+                htmlContent += `</div>`;
+            }
+        });
+
+        const table = labCard.querySelector('.measure-table');
+        if (table) {
+            htmlContent += `<h3>Таблица измерений:</h3>`;
+            const tableClone = table.cloneNode(true);
+            
+            tableClone.querySelectorAll('input').forEach(input => {
+                const val = input.value || '-';
+                const parent = input.parentElement;
+                parent.innerHTML = `<span>${val}</span>`;
+            });
+            
+            tableClone.setAttribute('border', '1');
+            tableClone.setAttribute('style', 'border-collapse: collapse; width: 100%; text-align: center;');
+            tableClone.querySelectorAll('th, td').forEach(cell => {
+                cell.setAttribute('style', 'border: 1px solid black; padding: 5px; text-align: center;');
+            });
+
+            htmlContent += tableClone.outerHTML;
+        }
+
+        const fullHtml = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="utf-8">
+                <style>
+                    body { font-family: 'Times New Roman', Times, serif; font-size: 14pt; }
+                    h1 { font-size: 18pt; }
+                    p { margin: 5px 0; }
+                </style>
+            </head>
+            <body>
+                ${htmlContent}
+            </body>
+            </html>
+        `;
+
+        const converted = htmlDocx.asBlob(fullHtml);
+        const url = URL.createObjectURL(converted);
+        
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Лабораторная_работа_${labNumber}.docx`; 
+        document.body.appendChild(a);
+        a.click();
+        
+        setTimeout(() => {
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }, 100);
+    }
+</script>
+
+</body>
+</html>
