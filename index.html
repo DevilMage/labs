@@ -1,659 +1,748 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Краткая шпаргалка по Arduino</title>
-<style>
-  :root {
-    --bg: #f4f6f9;
-    --card: #ffffff;
-    --text: #1e293b;
-    --muted: #64748b;
-    --accent: #00878f;
-    --accent-light: #e6f4f5;
-    --border: #e2e8f0;
-    --code-bg: #1e222a;
-    --code-text: #e2e8f0;
-    --kw: #c678dd;
-    --type: #e5c07b;
-    --fn: #61afef;
-    --num: #d19a66;
-    --str: #98c379;
-    --cmt: #7f848e;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Краткая шпаргалка по Arduino (C/C++)</title>
+  <style>
+    :root {
+      --primary: #00878f;
+      --primary-dark: #005f66;
+      --primary-light: #e6f6f7;
+      --bg: #f4f7f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --accent-warn-bg: #fffbeb;
+      --accent-warn-border: #f59e0b;
+      --accent-tip-bg: #ecfdf5;
+      --accent-tip-border: #10b981;
+    }
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
+    * {
+      box-sizing: border-box;
+    }
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.55;
-    padding-bottom: 48px;
-  }
+    html {
+      scroll-behavior: smooth;
+    }
 
-  header {
-    background: linear-gradient(135deg, #006d75 0%, #00979d 100%);
-    color: #fff;
-    padding: 28px 20px;
-    box-shadow: 0 4px 12px rgba(0, 135, 143, 0.18);
-  }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
 
-  .header-inner {
-    max-width: 1040px;
-    margin: 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
+    header {
+      background: linear-gradient(135deg, #005f66 0%, #00878f 100%);
+      color: #ffffff;
+      padding: 2rem 1rem 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
 
-  header h1 {
-    font-size: 1.65rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
 
-  header p {
-    font-size: 0.95rem;
-    opacity: 0.92;
-    margin-top: 4px;
-  }
+    header h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
 
-  .search-box {
-    position: relative;
-    min-width: 260px;
-    flex: 0 1 320px;
-  }
+    header p {
+      margin: 0;
+      font-size: 1.05rem;
+      color: #e0f7fa;
+    }
 
-  .search-box input {
-    width: 100%;
-    padding: 9px 14px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(255, 255, 255, 0.16);
-    color: #fff;
-    font-size: 0.92rem;
-    outline: none;
-    transition: background 0.15s, border-color 0.15s;
-  }
+    /* Навигационное меню с высоким контрастом и читаемым светлым текстом */
+    nav.top-menu {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: #0b252c;
+      border-bottom: 2px solid #00878f;
+      padding: 0.7rem 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
 
-  .search-box input::placeholder {
-    color: rgba(255, 255, 255, 0.8);
-  }
+    .menu-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
 
-  .search-box input:focus {
-    background: rgba(255, 255, 255, 0.25);
-    border-color: #fff;
-  }
+    .menu-list a {
+      display: inline-block;
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.12);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
 
-  nav {
-    background: var(--card);
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    padding: 10px 20px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-  }
+    .menu-list a:hover,
+    .menu-list a:focus {
+      background-color: #ffffff;
+      color: #005f66;
+      border-color: #ffffff;
+    }
 
-  .nav-inner {
-    max-width: 1040px;
-    margin: 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+    main {
+      padding: 1.8rem 0 3rem;
+    }
 
-  .nav-inner a {
-    text-decoration: none;
-    color: var(--text);
-    font-size: 0.88rem;
-    font-weight: 600;
-    padding: 6px 12px;
-    border-radius: 6px;
-    background: var(--bg);
-    transition: all 0.15s;
-  }
+    section.card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.6rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      scroll-margin-top: 4.5rem;
+    }
 
-  .nav-inner a:hover {
-    background: var(--accent-light);
-    color: var(--accent);
-  }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 0.8rem;
+      font-size: 1.4rem;
+      color: var(--primary-dark);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 0.4rem;
+    }
 
-  main {
-    max-width: 1040px;
-    margin: 24px auto 0;
-    padding: 0 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
+    h3 {
+      margin-top: 1.3rem;
+      margin-bottom: 0.5rem;
+      font-size: 1.12rem;
+      color: #0f172a;
+    }
 
-  section {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 22px 24px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-  }
+    p {
+      margin-top: 0;
+      margin-bottom: 0.85rem;
+    }
 
-  section h2 {
-    font-size: 1.25rem;
-    color: var(--accent);
-    margin-bottom: 6px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+    code {
+      font-family: "JetBrains Mono", "Fira Code", Consolas, Monaco, monospace;
+      background-color: #e2e8f0;
+      color: #0f172a;
+      padding: 0.14rem 0.38rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
 
-  .section-desc {
-    color: var(--muted);
-    font-size: 0.92rem;
-    margin-bottom: 16px;
-  }
+    .code-block {
+      position: relative;
+      margin: 0.9rem 0 1.2rem;
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: var(--code-bg);
+      border: 1px solid #1e293b;
+    }
 
-  .table-wrap {
-    overflow-x: auto;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-  }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #1e293b;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      padding: 0.35rem 0.85rem;
+      font-family: sans-serif;
+    }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9rem;
-    text-align: left;
-  }
+    .copy-btn {
+      background-color: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 0.22rem 0.6rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
 
-  th {
-    background: #f8fafc;
-    color: #334155;
-    font-weight: 600;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
-  }
+    .copy-btn:hover {
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
 
-  td {
-    padding: 9px 12px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
-  }
+    pre {
+      margin: 0;
+      padding: 1rem;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-family: "JetBrains Mono", "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
 
-  tr:last-child td {
-    border-bottom: none;
-  }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
 
-  tr:hover td {
-    background: #f8fafc;
-  }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0 1.1rem;
+    }
 
-  code.inline {
-    font-family: "Fira Code", Consolas, Monaco, "Courier New", monospace;
-    background: #f1f5f9;
-    color: #0f766e;
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 0.86em;
-    font-weight: 600;
-  }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
 
-  .grid-2 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 16px;
-  }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.8rem;
+      text-align: left;
+      vertical-align: top;
+    }
 
-  .card-sub {
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
-    background: #fcfdfe;
-  }
+    th {
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
 
-  .card-sub h3 {
-    font-size: 1.02rem;
-    margin-bottom: 6px;
-    color: #0f172a;
-  }
+    tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
 
-  .card-sub p {
-    font-size: 0.88rem;
-    color: var(--muted);
-    margin-bottom: 10px;
-  }
+    .callout {
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      font-size: 0.94rem;
+    }
 
-  .code-block {
-    position: relative;
-    background: var(--code-bg);
-    color: var(--code-text);
-    border-radius: 8px;
-    padding: 12px 14px;
-    font-family: "Fira Code", Consolas, Monaco, "Courier New", monospace;
-    font-size: 0.84rem;
-    line-height: 1.48;
-    overflow-x: auto;
-  }
+    .callout-tip {
+      background-color: var(--accent-tip-bg);
+      border-left: 4px solid var(--accent-tip-border);
+    }
 
-  .copy-btn {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: rgba(255, 255, 255, 0.1);
-    color: #cbd5e1;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 5px;
-    padding: 3px 8px;
-    font-size: 0.75rem;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
+    .callout-warn {
+      background-color: var(--accent-warn-bg);
+      border-left: 4px solid var(--accent-warn-border);
+    }
 
-  .copy-btn:hover {
-    background: rgba(255, 255, 255, 0.22);
-    color: #fff;
-  }
+    .kw { color: #38bdf8; font-weight: 600; }
+    .fn { color: #34d399; }
+    .num { color: #fbbf24; }
+    .str { color: #f472b6; }
+    .com { color: #94a3b8; font-style: italic; }
 
-  .tip {
-    margin-top: 14px;
-    background: var(--accent-light);
-    border-left: 4px solid var(--accent);
-    padding: 10px 14px;
-    border-radius: 0 8px 8px 0;
-    font-size: 0.88rem;
-    color: #134e4a;
-  }
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding: 1.5rem 1rem;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
 
-  .badge {
-    display: inline-block;
-    font-size: 0.74rem;
-    font-weight: 600;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: var(--accent-light);
-    color: var(--accent);
-  }
-
-  .kw { color: var(--kw); }
-  .tp { color: var(--type); }
-  .fn { color: var(--fn); }
-  .nm { color: var(--num); }
-  .st { color: var(--str); }
-  .cm { color: var(--cmt); font-style: italic; }
-
-  .hidden {
-    display: none !important;
-  }
-
-  @media (max-width: 600px) {
-    section { padding: 16px; }
-    header h1 { font-size: 1.35rem; }
-  }
-</style>
+    @media (max-width: 640px) {
+      section.card {
+        padding: 1.1rem 1rem;
+      }
+      header h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<header>
-  <div class="header-inner">
-    <div>
+  <header>
+    <div class="container">
       <h1>Краткое руководство по Arduino (C/C++)</h1>
-      <p>Типы данных, массивы, циклы и базовые функции управления платой</p>
+      <p>Типы данных, массивы, условия и ветвления, циклы и базовые функции управления платой</p>
     </div>
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Поиск (например: millis, for, int, analogRead)...">
+  </header>
+
+  <nav class="top-menu" aria-label="Навигация по разделам">
+    <div class="container">
+      <ul class="menu-list">
+        <li><a href="#structure">1. Структура скетча</a></li>
+        <li><a href="#datatypes">2. Типы данных</a></li>
+        <li><a href="#arrays">3. Массивы</a></li>
+        <li><a href="#conditions">4. Условия и ветвления</a></li>
+        <li><a href="#loops">5. Циклы</a></li>
+        <li><a href="#functions">6. Основные функции</a></li>
+      </ul>
     </div>
-  </div>
-</header>
+  </nav>
 
-<nav>
-  <div class="nav-inner">
-    <a href="#structure">Структура скетча</a>
-    <a href="#types">Типы данных</a>
-    <a href="#arrays">Массивы</a>
-    <a href="#loops">Циклы</a>
-    <a href="#functions">Основные функции</a>
-  </div>
-</nav>
+  <main class="container">
 
-<main>
-
-  <!-- 0. СТРУКТУРА СКЕТЧА -->
-  <section id="structure" data-searchable>
-    <h2>1. Базовая структура скетча</h2>
-    <p class="section-desc">Любая программа для Arduino состоит из двух обязательных функций.</p>
-    <div class="code-block">
-      <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
-<pre><span class="tp">void</span> <span class="fn">setup</span>() {
-  <span class="cm">// Выполняется ОДИН РАЗ при включении или нажатии Reset</span>
-  <span class="fn">pinMode</span>(<span class="nm">13</span>, OUTPUT);
-  <span class="fn">Serial</span>.<span class="fn">begin</span>(<span class="nm">9600</span>);
+    <!-- 1. Базовая структура скетча -->
+    <section id="structure" class="card">
+      <h2>1. Базовая структура скетча</h2>
+      <p>Любая программа для Arduino состоит из двух обязательных функций.</p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
+        </div>
+        <pre><code><span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="com">// Выполняется ОДИН РАЗ при включении или нажатии Reset</span>
+  <span class="fn">pinMode</span>(<span class="num">13</span>, OUTPUT);
+  Serial.<span class="fn">begin</span>(<span class="num">9600</span>);
 }
 
-<span class="tp">void</span> <span class="fn">loop</span>() {
-  <span class="cm">// Выполняется БЕСКОНЕЧНО по кругу после setup()</span>
-  <span class="fn">digitalWrite</span>(<span class="nm">13</span>, HIGH);
-  <span class="fn">delay</span>(<span class="nm">500</span>);
-  <span class="fn">digitalWrite</span>(<span class="nm">13</span>, LOW);
-  <span class="fn">delay</span>(<span class="nm">500</span>);
-}</pre>
-    </div>
-  </section>
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="com">// Выполняется БЕСКОНЕЧНО по кругу после setup()</span>
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, HIGH);
+  <span class="fn">delay</span>(<span class="num">500</span>);
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, LOW);
+  <span class="fn">delay</span>(<span class="num">500</span>);
+}</code></pre>
+      </div>
+    </section>
 
-  <!-- 1. ТИПЫ ДАННЫХ -->
-  <section id="types" data-searchable>
-    <h2>2. Основные типы данных</h2>
-    <p class="section-desc">Размеры и диапазоны приведены для плат Arduino UNO / Nano (8-битный AVR). На ESP32/STM32 <code class="inline">int</code> занимает 4 байта.</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Тип</th>
-            <th>Размер</th>
-            <th>Диапазон значений</th>
-            <th>Когда использовать</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr data-searchable>
-            <td><code class="inline">bool</code> / <code class="inline">boolean</code></td>
-            <td>1 байт</td>
-            <td><code class="inline">true</code> (1) или <code class="inline">false</code> (0)</td>
-            <td>Флаги состояний (включен/выключен, нажата ли кнопка)</td>
-          </tr>
-          <tr data-searchable>
-            <td><code class="inline">byte</code> / <code class="inline">uint8_t</code></td>
-            <td>1 байт</td>
-            <td>0 … 255</td>
-            <td>Номера пинов, значения ШИМ (0–255), компактные счётчики</td>
-          </tr>
-          <tr data-searchable>
-            <td><code class="inline">char</code></td>
-            <td>1 байт</td>
-            <td>-128 … 127</td>
-            <td>Один символ ASCII (<code class="inline">'A'</code>) или малое число со знаком</td>
-          </tr>
-          <tr data-searchable>
-            <td><code class="inline">int</code></td>
-            <td>2 байта</td>
-            <td>-32 768 … 32 767</td>
-            <td>Основной целочисленный тип, значения <code class="inline">analogRead()</code></td>
-          </tr>
-          <tr data-searchable>
-            <td><code class="inline">unsigned int</code></td>
-            <td>2 байта</td>
-            <td>0 … 65 535</td>
-            <td>Положительные целые числа (например, частота для <code class="inline">tone()</code>)</td>
-          </tr>
-          <tr data-searchable>
-            <td><code class="inline">long</code></td>
-            <td>4 байта</td>
-            <td>-2 147 483 648 … 2 147 483 647</td>
-            <td>Большие числа со знаком, сложные вычисления</td>
-          </tr>
-          <tr data-searchable>
-            <td><code class="inline">unsigned long</code></td>
-            <td>4 байта</td>
-            <td>0 … 4 294 967 295</td>
-            <td><strong>Обязателен</strong> для таймеров на <code class="inline">millis()</code> и <code class="inline">micros()</code></td>
-          </tr>
-          <tr data-searchable>
-            <td><code class="inline">float</code> / <code class="inline">double</code></td>
-            <td>4 байта</td>
-            <td>±3.4028235E+38 (6–7 знаков точности)</td>
-            <td>Дробные числа (напряжение, температура). Работает медленнее целых</td>
-          </tr>
-          <tr data-searchable>
-            <td><code class="inline">String</code> / <code class="inline">char[]</code></td>
-            <td>Динамич. / Фикс.</td>
-            <td>Текст</td>
-            <td>Строки текста. <code class="inline">char buf[16]</code> экономит ОЗУ, <code class="inline">String</code> удобнее</td>
-          </tr>
-          <tr data-searchable>
-            <td><code class="inline">void</code></td>
-            <td>—</td>
-            <td>Нет значения</td>
-            <td>Указывается перед функцией, которая ничего не возвращает</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="tip">
-      <strong>Модификатор <code class="inline">const</code>:</strong> ставьте перед неизменяемыми значениями (<code class="inline">const byte LED_PIN = 9;</code>) — это защитит переменную от случайного изменения и сэкономит оперативную память.
-    </div>
-  </section>
+    <!-- 2. Основные типы данных -->
+    <section id="datatypes" class="card">
+      <h2>2. Основные типы данных</h2>
+      <p>Размеры и диапазоны приведены для плат Arduino UNO / Nano (8-битный AVR). На ESP32/STM32 <code>int</code> занимает 4 байта.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Тип</th>
+              <th>Размер</th>
+              <th>Диапазон значений</th>
+              <th>Когда использовать</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>bool</code> / <code>boolean</code></td>
+              <td>1 байт</td>
+              <td><code>true</code> (1) или <code>false</code> (0)</td>
+              <td>Флаги состояний (включен/выключен, нажата ли кнопка)</td>
+            </tr>
+            <tr>
+              <td><code>byte</code> / <code>uint8_t</code></td>
+              <td>1 байт</td>
+              <td>0 … 255</td>
+              <td>Номера пинов, значения ШИМ (0–255), компактные счётчики</td>
+            </tr>
+            <tr>
+              <td><code>char</code></td>
+              <td>1 байт</td>
+              <td>-128 … 127</td>
+              <td>Один символ ASCII (<code>'A'</code>) или малое число со знаком</td>
+            </tr>
+            <tr>
+              <td><code>int</code></td>
+              <td>2 байта</td>
+              <td>-32 768 … 32 767</td>
+              <td>Основной целочисленный тип, значения <code>analogRead()</code></td>
+            </tr>
+            <tr>
+              <td><code>unsigned int</code></td>
+              <td>2 байта</td>
+              <td>0 … 65 535</td>
+              <td>Положительные целые числа (например, частота для <code>tone()</code>)</td>
+            </tr>
+            <tr>
+              <td><code>long</code></td>
+              <td>4 байта</td>
+              <td>-2 147 483 648 … 2 147 483 647</td>
+              <td>Большие числа со знаком, сложные вычисления</td>
+            </tr>
+            <tr>
+              <td><code>unsigned long</code></td>
+              <td>4 байта</td>
+              <td>0 … 4 294 967 295</td>
+              <td><strong>Обязателен</strong> для таймеров на <code>millis()</code> и <code>micros()</code></td>
+            </tr>
+            <tr>
+              <td><code>float</code> / <code>double</code></td>
+              <td>4 байта</td>
+              <td>±3.4028235E+38 (6–7 знаков точности)</td>
+              <td>Дробные числа (напряжение, температура). Работает медленнее целых</td>
+            </tr>
+            <tr>
+              <td><code>String</code> / <code>char[]</code></td>
+              <td>Динамич. / Фикс.</td>
+              <td>Текст</td>
+              <td>Строки текста. <code>char buf[16]</code> экономит ОЗУ, <code>String</code> удобнее</td>
+            </tr>
+            <tr>
+              <td><code>void</code></td>
+              <td>—</td>
+              <td>Нет значения</td>
+              <td>Указывается перед функцией, которая ничего не возвращает</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-tip">
+        <strong>Модификатор <code>const</code>:</strong> ставьте перед неизменяемыми значениями (<code>const byte LED_PIN = 9;</code>) — это защитит переменную от случайного изменения и сэкономит оперативную память.
+      </div>
+    </section>
 
-  <!-- 2. МАССИВЫ -->
-  <section id="arrays" data-searchable>
-    <h2>3. Массивы</h2>
-    <p class="section-desc">Массив хранит набор однотипных значений подряд в памяти. Нумерация элементов (индексы) всегда начинается с <strong>0</strong>.</p>
-    <div class="grid-2">
-      <div class="card-sub" data-searchable>
-        <h3>Объявление и обращение</h3>
-        <p>Последний индекс всегда равен <code class="inline">размер - 1</code>. Выход за границы массива вызывает сбои программы.</p>
-        <div class="code-block">
+    <!-- 3. Массивы -->
+    <section id="arrays" class="card">
+      <h2>3. Массивы</h2>
+      <p>Массив хранит набор однотипных значений подряд в памяти. Нумерация элементов (индексы) всегда начинается с <strong>0</strong>.</p>
+
+      <h3>Объявление и обращение</h3>
+      <p>Последний индекс всегда равен <code>размер - 1</code>. Выход за границы массива вызывает сбои программы.</p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Arduino C++</span>
           <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
-<pre><span class="cm">// 1. Объявление с инициализацией</span>
-<span class="tp">int</span> pins[] = {<span class="nm">2</span>, <span class="nm">4</span>, <span class="nm">7</span>, <span class="nm">8</span>};
-
-<span class="cm">// 2. Пустой массив на 5 элементов</span>
-<span class="tp">int</span> readings[<span class="nm">5</span>];
-
-<span class="tp">int</span> first = pins[<span class="nm">0</span>];   <span class="cm">// 2 (первый)</span>
-pins[<span class="nm">2</span>] = <span class="nm">10</span>;          <span class="cm">// Замена 7 на 10</span>
-
-<span class="cm">// Вычисление количества элементов</span>
-<span class="tp">int</span> count = <span class="kw">sizeof</span>(pins) / <span class="kw">sizeof</span>(pins[<span class="nm">0</span>]);</pre>
         </div>
+        <pre><code><span class="com">// 1. Объявление с инициализацией</span>
+<span class="kw">int</span> pins[] = {<span class="num">2</span>, <span class="num">4</span>, <span class="num">7</span>, <span class="num">8</span>};
+
+<span class="com">// 2. Пустой массив на 5 элементов</span>
+<span class="kw">int</span> readings[<span class="num">5</span>];
+
+<span class="kw">int</span> first = pins[<span class="num">0</span>];   <span class="com">// 2 (первый элемент)</span>
+pins[<span class="num">2</span>] = <span class="num">10</span>;          <span class="com">// Замена 7 на 10</span>
+
+<span class="com">// Вычисление количества элементов</span>
+<span class="kw">int</span> count = <span class="kw">sizeof</span>(pins) / <span class="kw">sizeof</span>(pins[<span class="num">0</span>]);</code></pre>
       </div>
 
-      <div class="card-sub" data-searchable>
-        <h3>Двумерные массивы и строки</h3>
-        <p>Удобны для матриц кнопок, светодиодных экранов и текстовых буферов.</p>
-        <div class="code-block">
+      <h3>Двумерные массивы и строки</h3>
+      <p>Удобны для матриц кнопок, светодиодных экранов и текстовых буферов.</p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Arduino C++</span>
           <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
-<pre><span class="cm">// Двумерный массив [строки][столбцы]</span>
-<span class="tp">byte</span> matrix[<span class="nm">2</span>][<span class="nm">3</span>] = {
-  {<span class="nm">1</span>, <span class="nm">0</span>, <span class="nm">1</span>},
-  {<span class="nm">0</span>, <span class="nm">1</span>, <span class="nm">0</span>}
+        </div>
+        <pre><code><span class="com">// Двумерный массив [строки][столбцы]</span>
+<span class="kw">byte</span> matrix[<span class="num">2</span>][<span class="num">3</span>] = {
+  {<span class="num">1</span>, <span class="num">0</span>, <span class="num">1</span>},
+  {<span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>}
 };
-<span class="tp">byte</span> val = matrix[<span class="nm">1</span>][<span class="nm">1</span>]; <span class="cm">// 1</span>
+<span class="kw">byte</span> val = matrix[<span class="num">1</span>][<span class="num">1</span>]; <span class="com">// 1</span>
 
-<span class="cm">// C-строка (в конце невидимый ' ')</span>
-<span class="tp">char</span> text[] = <span class="st">"Arduino"</span>;</pre>
-        </div>
+<span class="com">// C-строка (в конце автоматически добавляется '\0')</span>
+<span class="kw">char</span> text[] = <span class="str">"Arduino"</span>;</code></pre>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 3. ЦИКЛЫ -->
-  <section id="loops" data-searchable>
-    <h2>4. Циклы и управление ими</h2>
-    <p class="section-desc">Используются для повторения действий и перебора массивов.</p>
-    <div class="grid-2">
-      <div class="card-sub" data-searchable>
-        <h3>Цикл <code class="inline">for</code> (счётчик)</h3>
-        <p>Когда заранее известно число повторений (например, настройка всех пинов из массива).</p>
-        <div class="code-block">
+    <!-- 4. Условия и ветвления -->
+    <section id="conditions" class="card">
+      <h2>4. Условия и ветвления</h2>
+      <p>Позволяют программе принимать решения в зависимости от показаний датчиков, состояния кнопок и значений переменных.</p>
+
+      <h3>Операторы сравнения и логические операторы</h3>
+      <p>Используются внутри круглых скобок <code>( ... )</code> для проверки истинности условий.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Оператор</th>
+              <th>Значение</th>
+              <th>Пример</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>==</code></td>
+              <td>Равно <em>(не путать с присваиванием <code>=</code>)</em></td>
+              <td><code>if (state == HIGH)</code></td>
+            </tr>
+            <tr>
+              <td><code>!=</code></td>
+              <td>Не равно</td>
+              <td><code>if (val != 0)</code></td>
+            </tr>
+            <tr>
+              <td><code>&lt;</code>, <code>&gt;</code></td>
+              <td>Меньше, больше</td>
+              <td><code>if (temp &gt; 30)</code></td>
+            </tr>
+            <tr>
+              <td><code>&lt;=</code>, <code>&gt;=</code></td>
+              <td>Меньше или равно, больше или равно</td>
+              <td><code>if (count &lt;= 5)</code></td>
+            </tr>
+            <tr>
+              <td><code>&amp;&amp;</code></td>
+              <td>Логическое <strong>И</strong> (оба условия верны)</td>
+              <td><code>if (btn == LOW &amp;&amp; flag == 1)</code></td>
+            </tr>
+            <tr>
+              <td><code>||</code></td>
+              <td>Логическое <strong>ИЛИ</strong> (верно хотя бы одно)</td>
+              <td><code>if (x &lt; 10 || x &gt; 900)</code></td>
+            </tr>
+            <tr>
+              <td><code>!</code></td>
+              <td>Логическое <strong>НЕ</strong> (инверсия)</td>
+              <td><code>if (!isReady)</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Конструкция <code>if ... else if ... else</code></h3>
+      <p>Проверяет условия сверху вниз и выполняет <strong>только первый</strong> подходящий блок.</p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Arduino C++</span>
           <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
-<pre><span class="cm">// for (старт; условие; шаг)</span>
-<span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">4</span>; i++) {
+        </div>
+        <pre><code><span class="kw">int</span> sensor = <span class="fn">analogRead</span>(A0);
+
+<span class="kw">if</span> (sensor &gt; <span class="num">800</span>) {
+  <span class="com">// Выполнится, если значение больше 800</span>
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, HIGH);
+} <span class="kw">else if</span> (sensor &gt; <span class="num">400</span>) {
+  <span class="com">// Выполнится, если от 401 до 800</span>
+  <span class="fn">analogWrite</span>(<span class="num">9</span>, <span class="num">128</span>);
+} <span class="kw">else</span> {
+  <span class="com">// Выполнится во всех остальных случаях (400 и меньше)</span>
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, LOW);
+}</code></pre>
+      </div>
+
+      <h3>Оператор выбора <code>switch ... case</code></h3>
+      <p>Удобен для переключения режимов работы или обработки конкретных целых значений (например, команд с пульта или Serial-порта).</p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
+        </div>
+        <pre><code><span class="kw">switch</span> (mode) {
+  <span class="kw">case</span> <span class="num">1</span>:
+    <span class="com">// Действие для режима 1</span>
+    <span class="kw">break</span>; <span class="com">// Обязателен, иначе код пойдет в case 2</span>
+  <span class="kw">case</span> <span class="num">2</span>:
+    <span class="com">// Действие для режима 2</span>
+    <span class="kw">break</span>;
+  <span class="kw">default</span>:
+    <span class="com">// Выполнится, если ни один case не совпал</span>
+    <span class="kw">break</span>;
+}</code></pre>
+      </div>
+
+      <h3>Тернарный оператор <code>? :</code></h3>
+      <p>Компактная запись простого <code>if ... else</code> в одну строку для присваивания значений.</p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
+        </div>
+        <pre><code><span class="com">// условие ? значение_если_истина : значение_если_ложь</span>
+<span class="kw">int</span> pwm = (<span class="fn">analogRead</span>(A0) &gt; <span class="num">512</span>) ? <span class="num">255</span> : <span class="num">0</span>;</code></pre>
+      </div>
+
+      <div class="callout callout-warn">
+        <strong>Частая ошибка новичков:</strong> запись <code>if (x = 5)</code> вместо <code>if (x == 5)</code>. Один знак <code>=</code> записывает число <code>5</code> в переменную <code>x</code>, и условие всегда срабатывает как истинное.
+      </div>
+    </section>
+
+    <!-- 5. Циклы и управление ими -->
+    <section id="loops" class="card">
+      <h2>5. Циклы и управление ими</h2>
+      <p>Используются для повторения действий и перебора массивов.</p>
+
+      <h3>Цикл <code>for</code> (счётчик)</h3>
+      <p>Когда заранее известно число повторений (например, настройка всех пинов из массива).</p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Arduino C++</span>
+          <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
+        </div>
+        <pre><code><span class="com">// for (старт; условие; шаг)</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">4</span>; i++) {
   <span class="fn">pinMode</span>(pins[i], OUTPUT);
-}</pre>
-        </div>
+}</code></pre>
       </div>
 
-      <div class="card-sub" data-searchable>
-        <h3>Цикл <code class="inline">while</code> (пока истина)</h3>
-        <p>Повторяется, пока условие верно. Если условие ложно сразу — не выполнится ни разу.</p>
-        <div class="code-block">
+      <h3>Цикл <code>while</code> (пока истина)</h3>
+      <p>Повторяется, пока условие верно. Если условие ложно сразу — не выполнится ни разу.</p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Arduino C++</span>
           <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
-<pre><span class="cm">// Ждём отпускания кнопки на пине 2</span>
-<span class="kw">while</span> (<span class="fn">digitalRead</span>(<span class="nm">2</span>) == LOW) {
-  <span class="fn">delay</span>(<span class="nm">10</span>);
-}</pre>
         </div>
+        <pre><code><span class="com">// Ждём отпускания кнопки на пине 2</span>
+<span class="kw">while</span> (<span class="fn">digitalRead</span>(<span class="num">2</span>) == LOW) {
+  <span class="fn">delay</span>(<span class="num">10</span>);
+}</code></pre>
       </div>
 
-      <div class="card-sub" data-searchable>
-        <h3>Цикл <code class="inline">do ... while</code></h3>
-        <p>Проверка условия в конце: тело цикла гарантированно выполнится минимум 1 раз.</p>
-        <div class="code-block">
+      <h3>Цикл <code>do ... while</code></h3>
+      <p>Проверка условия в конце: тело цикла гарантированно выполнится минимум 1 раз.</p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Arduino C++</span>
           <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
-<pre><span class="tp">int</span> x;
+        </div>
+        <pre><code><span class="kw">int</span> x;
 <span class="kw">do</span> {
   x = <span class="fn">analogRead</span>(A0);
-} <span class="kw">while</span> (x &lt; <span class="nm">500</span>);</pre>
-        </div>
+} <span class="kw">while</span> (x &lt; <span class="num">500</span>);</code></pre>
       </div>
 
-      <div class="card-sub" data-searchable>
-        <h3><code class="inline">break</code> и <code class="inline">continue</code></h3>
-        <p>Досрочный выход из цикла или переход к следующему шагу.</p>
-        <div class="code-block">
+      <h3><code>break</code> и <code>continue</code></h3>
+      <p>Досрочный выход из цикла или переход к следующему шагу.</p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Arduino C++</span>
           <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
-<pre><span class="kw">for</span> (<span class="tp">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">10</span>; i++) {
-  <span class="kw">if</span> (i == <span class="nm">3</span>) <span class="kw">continue</span>; <span class="cm">// Пропустить 3</span>
-  <span class="kw">if</span> (i == <span class="nm">7</span>) <span class="kw">break</span>;    <span class="cm">// Выйти на 7</span>
-}</pre>
+        </div>
+        <pre><code><span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">10</span>; i++) {
+  <span class="kw">if</span> (i == <span class="num">3</span>) <span class="kw">continue</span>; <span class="com">// Пропустить 3</span>
+  <span class="kw">if</span> (i == <span class="num">7</span>) <span class="kw">break</span>;    <span class="com">// Выйти на 7</span>
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- 6. Основные встроенные функции Arduino -->
+    <section id="functions" class="card">
+      <h2>6. Основные встроенные функции Arduino</h2>
+      <p>Ключевые функции для работы с портами ввода-вывода, временем, математикой и последовательным портом.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Категория</th>
+              <th>Функция</th>
+              <th>Описание и пример</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Цифровые пины</td>
+              <td><code>pinMode(pin, mode)</code></td>
+              <td>Задаёт режим пина: <code>OUTPUT</code> (выход), <code>INPUT</code> (вход), <code>INPUT_PULLUP</code> (вход с подтяжкой к +5В).</td>
+            </tr>
+            <tr>
+              <td>Цифровые пины</td>
+              <td><code>digitalWrite(pin, val)</code></td>
+              <td>Подаёт логический уровень на выход: <code>HIGH</code> (1 / 5В) или <code>LOW</code> (0 / 0В).</td>
+            </tr>
+            <tr>
+              <td>Цифровые пины</td>
+              <td><code>digitalRead(pin)</code></td>
+              <td>Считывает состояние пина. Возвращает <code>HIGH</code> или <code>LOW</code>.</td>
+            </tr>
+            <tr>
+              <td>Аналоговые / ШИМ</td>
+              <td><code>analogRead(pin)</code></td>
+              <td>Читает напряжение с АЦП (<code>A0..A5</code>). Возвращает целое число от 0 (0В) до 1023 (5В).</td>
+            </tr>
+            <tr>
+              <td>Аналоговые / ШИМ</td>
+              <td><code>analogWrite(pin, val)</code></td>
+              <td>Генерирует ШИМ-сигнал (пины со знаком <code>~</code>: 3, 5, 6, 9, 10, 11). Значение <code>val</code>: от 0 до 255.</td>
+            </tr>
+            <tr>
+              <td>Время</td>
+              <td><code>delay(ms)</code></td>
+              <td>Останавливает выполнение программы на указанное число миллисекунд (1000 мс = 1 сек).</td>
+            </tr>
+            <tr>
+              <td>Время</td>
+              <td><code>delayMicroseconds(us)</code></td>
+              <td>Короткая пауза в микросекундах (1000 мкс = 1 мс).</td>
+            </tr>
+            <tr>
+              <td>Время</td>
+              <td><code>millis()</code> / <code>micros()</code></td>
+              <td>Возвращает время в мс (или мкс) с момента запуска платы. Позволяет делать таймеры без зависания кода.</td>
+            </tr>
+            <tr>
+              <td>Математика</td>
+              <td><code>map(val, fL, fH, tL, tH)</code></td>
+              <td>Масштабирует число из одного диапазона в другой. Пример: <code>map(val, 0, 1023, 0, 255)</code>.</td>
+            </tr>
+            <tr>
+              <td>Математика</td>
+              <td><code>constrain(x, min, max)</code></td>
+              <td>Ограничивает число <code>x</code> заданными рамками от <code>min</code> до <code>max</code>.</td>
+            </tr>
+            <tr>
+              <td>Математика</td>
+              <td><code>random(min, max)</code></td>
+              <td>Случайное целое число от <code>min</code> до <code>max - 1</code>. Для разного зерна: <code>randomSeed(analogRead(A0))</code>.</td>
+            </tr>
+            <tr>
+              <td>Звук</td>
+              <td><code>tone(pin, freq, dur)</code></td>
+              <td>Генерирует звук частотой <code>freq</code> Гц на пине (длительность <code>dur</code> в мс опциональна). Остановка: <code>noTone(pin)</code>.</td>
+            </tr>
+            <tr>
+              <td>Serial-порт</td>
+              <td><code>Serial.begin(speed)</code></td>
+              <td>Запускает обмен с ПК по USB в <code>setup()</code>. Стандартная скорость: 9600 или 115200.</td>
+            </tr>
+            <tr>
+              <td>Serial-порт</td>
+              <td><code>Serial.print()</code> / <code>println()</code></td>
+              <td>Выводит текст или переменную в Монитор порта (<code>println</code> добавляет перенос строки).</td>
+            </tr>
+            <tr>
+              <td>Serial-порт</td>
+              <td><code>Serial.available()</code> / <code>read()</code></td>
+              <td>Проверяет, пришли ли байты с ПК (<code>&gt; 0</code>), и считывает один байт данных.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-tip">
+        <strong>Паттерн таймера без <code>delay()</code>:</strong>
+        <div class="code-block" style="margin-bottom: 0;">
+          <div class="code-header">
+            <span>Неблокирующий таймер</span>
+            <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
+          </div>
+          <pre><code><span class="kw">static unsigned long</span> tmr = <span class="num">0</span>;
+<span class="kw">if</span> (<span class="fn">millis</span>() - tmr &gt;= <span class="num">1000</span>) {
+  tmr = <span class="fn">millis</span>();
+  <span class="com">/* действие раз в секунду */</span>
+}</code></pre>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 4. ОСНОВНЫЕ ФУНКЦИИ -->
-  <section id="functions" data-searchable>
-    <h2>5. Основные встроенные функции Arduino</h2>
-    <p class="section-desc">Ключевые функции для работы с портами ввода-вывода, временем, математикой и последовательным портом.</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Категория</th>
-            <th>Функция</th>
-            <th>Описание и пример</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr data-searchable>
-            <td><span class="badge">Цифровые пины</span></td>
-            <td><code class="inline">pinMode(pin, mode)</code></td>
-            <td>Задаёт режим пина: <code class="inline">OUTPUT</code> (выход), <code class="inline">INPUT</code> (вход), <code class="inline">INPUT_PULLUP</code> (вход с подтяжкой к +5В).</td>
-          </tr>
-          <tr data-searchable>
-            <td><span class="badge">Цифровые пины</span></td>
-            <td><code class="inline">digitalWrite(pin, val)</code></td>
-            <td>Подаёт логический уровень на выход: <code class="inline">HIGH</code> (1 / 5В) или <code class="inline">LOW</code> (0 / 0В).</td>
-          </tr>
-          <tr data-searchable>
-            <td><span class="badge">Цифровые пины</span></td>
-            <td><code class="inline">digitalRead(pin)</code></td>
-            <td>Считывает состояние пина. Возвращает <code class="inline">HIGH</code> или <code class="inline">LOW</code>.</td>
-          </tr>
-          <tr data-searchable>
-            <td><span class="badge">Аналоговые / ШИМ</span></td>
-            <td><code class="inline">analogRead(pin)</code></td>
-            <td>Читает напряжение с АЦП (<code class="inline">A0..A5</code>). Возвращает целое число от <code class="inline">0</code> (0В) до <code class="inline">1023</code> (5В).</td>
-          </tr>
-          <tr data-searchable>
-            <td><span class="badge">Аналоговые / ШИМ</span></td>
-            <td><code class="inline">analogWrite(pin, val)</code></td>
-            <td>Генерирует ШИМ-сигнал (пины со знаком <code class="inline">~</code>: 3, 5, 6, 9, 10, 11). Значение <code class="inline">val</code>: от <code class="inline">0</code> до <code class="inline">255</code>.</td>
-          </tr>
-          <tr data-searchable>
-            <td><span class="badge">Время</span></td>
-            <td><code class="inline">delay(ms)</code></td>
-            <td>Останавливает выполнение программы на указанное число миллисекунд (<code class="inline">1000</code> мс = 1 сек).</td>
-          </tr>
-          <tr data-searchable>
-            <td><span class="badge">Время</span></td>
-            <td><code class="inline">delayMicroseconds(us)</code></td>
-            <td>Короткая пауза в микросекундах (1000 мкс = 1 мс).</td>
-          </tr>
-          <tr data-searchable>
-            <td><span class="badge">Время</span></td>
-            <td><code class="inline">millis()</code> / <code class="inline">micros()</code></td>
-            <td>Возвращает время в мс (или мкс) с момента запуска платы. Позволяет делать таймеры без зависания кода.</td>
-          </tr>
-          <tr data-searchable>
-            <td><span class="badge">Математика</span></td>
-            <td><code class="inline">map(val, fL, fH, tL, tH)</code></td>
-            <td>Масштабирует число из одного диапазона в другой. Пример: <code class="inline">map(val, 0, 1023, 0, 255)</code>.</td>
-          </tr>
-          <tr data-searchable>
-            <td><span class="badge">Математика</span></td>
-            <td><code class="inline">constrain(x, min, max)</code></td>
-            <td>Ограничивает число <code class="inline">x</code> заданными рамками от <code class="inline">min</code> до <code class="inline">max</code>.</td>
-          </tr>
-          <tr data-searchable>
-            <td><span class="badge">Математика</span></td>
-            <td><code class="inline">random(min, max)</code></td>
-            <td>Случайное целое число от <code class="inline">min</code> до <code class="inline">max - 1</code>. Для разного зерна: <code class="inline">randomSeed(analogRead(A0))</code>.</td>
-          </tr>
-          <tr data-searchable>
-            <td><span class="badge">Звук</span></td>
-            <td><code class="inline">tone(pin, freq, dur)</code></td>
-            <td>Генерирует звук частотой <code class="inline">freq</code> Гц на пине (длительность <code class="inline">dur</code> в мс опциональна). Остановка: <code class="inline">noTone(pin)</code>.</td>
-          </tr>
-          <tr data-searchable>
-            <td><span class="badge">Serial-порт</span></td>
-            <td><code class="inline">Serial.begin(speed)</code></td>
-            <td>Запускает обмен с ПК по USB в <code class="inline">setup()</code>. Стандартная скорость: <code class="inline">9600</code> или <code class="inline">115200</code>.</td>
-          </tr>
-          <tr data-searchable>
-            <td><span class="badge">Serial-порт</span></td>
-            <td><code class="inline">Serial.print() / println()</code></td>
-            <td>Выводит текст или переменную в Монитор порта (<code class="inline">println</code> добавляет перенос строки).</td>
-          </tr>
-          <tr data-searchable>
-            <td><span class="badge">Serial-порт</span></td>
-            <td><code class="inline">Serial.available() / read()</code></td>
-            <td>Проверяет, пришли ли байты с ПК (<code class="inline">&gt; 0</code>), и считывает один байт данных.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  </main>
 
-    <div class="tip">
-      <strong>Паттерн таймера без <code class="inline">delay()</code>:</strong><br>
-      <code class="inline">static unsigned long tmr = 0; if (millis() - tmr &gt;= 1000) { tmr = millis(); /* действие раз в секунду */ }</code>
-    </div>
-  </section>
+  <footer>
+    Краткая шпаргалка по программированию Arduino (C/C++)
+  </footer>
 
-</main>
-
-<script>
-  function copyCode(btn) {
-    const pre = btn.nextElementSibling;
-    const text = pre.innerText;
-    navigator.clipboard.writeText(text).then(() => {
-      const orig = btn.textContent;
-      btn.textContent = 'Скопировано!';
-      setTimeout(() => { btn.textContent = orig; }, 1400);
-    });
-  }
-
-  const searchInput = document.getElementById('searchInput');
-  searchInput.addEventListener('input', () => {
-    const q = searchInput.value.trim().toLowerCase();
-    const rows = document.querySelectorAll('tbody tr[data-searchable]');
-    const cards = document.querySelectorAll('.card-sub[data-searchable]');
-
-    rows.forEach(row => {
-      row.classList.toggle('hidden', q && !row.innerText.toLowerCase().includes(q));
-    });
-
-    cards.forEach(card => {
-      card.classList.toggle('hidden', q && !card.innerText.toLowerCase().includes(q));
-    });
-  });
-</script>
-
+  <script>
+    function copyCode(btn) {
+      const codeEl = btn.closest('.code-block').querySelector('pre code');
+      const text = codeEl.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Скопировано!';
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      });
+    }
+  </script>
 </body>
 </html>
