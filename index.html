@@ -6,288 +6,356 @@
 <title>Краткая шпаргалка по Arduino (C/C++)</title>
 <style>
   :root {
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --accent: #00979d;
-    --accent-dark: #007a7f;
-    --accent-soft: #e6f7f8;
-    --code-bg: #1e293b;
-    --code-text: #f8fafc;
-    --warn-bg: #fffbeb;
-    --warn-border: #f59e0b;
+    --primary: #00979D;
+    --primary-dark: #007A7E;
+    --primary-light: #E6F5F5;
+    --bg: #F4F6F8;
+    --card-bg: #FFFFFF;
+    --text: #1E293B;
+    --text-muted: #64748B;
+    --border: #E2E8F0;
+    --code-bg: #1E242B;
+    --code-header: #161B20;
+    --code-text: #E2E8F0;
+    --note-bg: #FEF9C3;
+    --note-border: #FACC15;
+    --note-text: #713F12;
   }
-  * { box-sizing: border-box; }
-  body {
+
+  * {
+    box-sizing: border-box;
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-    background: var(--bg);
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
     color: var(--text);
     line-height: 1.6;
+    font-size: 15px;
   }
-  .topbar {
-    background: #ffffff;
-    border-bottom: 1px solid var(--border);
+
+  /* Верхняя панель навигации — прежний компактный стиль в одну строку */
+  .navbar {
     position: sticky;
     top: 0;
     z-index: 100;
+    background-color: var(--primary);
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   }
-  .topbar-inner {
-    max-width: 1040px;
+
+  .navbar-inner {
+    max-width: 980px;
     margin: 0 auto;
-    padding: 12px 20px;
+    padding: 0 16px;
+    height: 50px;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
   }
-  .brand {
+
+  .nav-brand {
     font-weight: 700;
-    font-size: 1.05rem;
-    color: var(--accent-dark);
+    font-size: 15px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .nav-links {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
-  .brand-badge {
-    background: var(--accent);
-    color: #fff;
-    font-size: 0.78rem;
-    padding: 2px 8px;
-    border-radius: 999px;
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
   }
-  nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  nav a {
+
+  .nav-links a {
+    color: rgba(255, 255, 255, 0.92);
     text-decoration: none;
-    color: var(--text);
-    font-size: 0.88rem;
-    padding: 5px 10px;
-    border-radius: 6px;
-    transition: background 0.15s, color 0.15s;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
-  nav a:hover {
-    background: var(--accent-soft);
-    color: var(--accent-dark);
+
+  .nav-links a:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
   }
+
+  /* Контейнер */
   .container {
-    max-width: 1040px;
+    max-width: 980px;
     margin: 0 auto;
-    padding: 28px 20px 60px;
+    padding: 28px 16px 48px;
   }
+
+  /* Шапка */
   .hero {
-    background: linear-gradient(135deg, #00979d 0%, #006d72 100%);
-    color: #ffffff;
-    border-radius: 14px;
-    padding: 28px 32px;
-    margin-bottom: 28px;
-    box-shadow: 0 4px 14px rgba(0, 151, 157, 0.18);
-  }
-  .hero h1 {
-    margin: 0 0 8px;
-    font-size: 1.85rem;
-    line-height: 1.25;
-  }
-  .hero p {
-    margin: 0;
-    opacity: 0.92;
-    font-size: 1rem;
-  }
-  section {
-    background: var(--card);
+    background: var(--card-bg);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-left: 5px solid var(--primary);
+    border-radius: 10px;
     padding: 24px 28px;
     margin-bottom: 24px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    scroll-margin-top: 72px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   }
-  h2 {
-    margin: 0 0 10px;
-    font-size: 1.35rem;
-    color: #0f172a;
-    border-bottom: 2px solid var(--accent-soft);
-    padding-bottom: 8px;
+
+  .hero h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
   }
-  h3 {
-    margin: 20px 0 8px;
-    font-size: 1.08rem;
-    color: #1e293b;
+
+  .hero p {
+    color: var(--text-muted);
+    font-size: 15px;
   }
-  p {
-    margin: 0 0 12px;
-  }
-  .lead {
-    color: var(--muted);
-    margin-bottom: 16px;
-  }
-  .code-block {
-    background: var(--code-bg);
-    color: var(--code-text);
+
+  /* Карточки разделов */
+  .section-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
     border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 22px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    scroll-margin-top: 66px;
+  }
+
+  .section-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid var(--primary-light);
+  }
+
+  .section-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 18px 0 8px;
+  }
+
+  .section-card p {
+    margin-bottom: 12px;
+  }
+
+  .section-card ul {
+    margin: 0 0 14px 20px;
+  }
+
+  .section-card li {
+    margin-bottom: 6px;
+  }
+
+  /* Встроенный код */
+  code:not(pre code) {
+    font-family: "Fira Code", "JetBrains Mono", Consolas, Monaco, monospace;
+    background-color: #EEF2F6;
+    color: #0F766E;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+
+  /* Блоки кода */
+  .code-block {
+    background-color: var(--code-bg);
+    border-radius: 8px;
     overflow: hidden;
     margin: 12px 0 16px;
+    border: 1px solid #2D3748;
   }
+
   .code-header {
-    background: #0f172a;
-    color: #94a3b8;
-    font-size: 0.78rem;
-    padding: 6px 14px;
+    background-color: var(--code-header);
+    padding: 7px 14px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid #334155;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #94A3B8;
+    border-bottom: 1px solid #2D3748;
   }
+
   .copy-btn {
-    background: #334155;
-    color: #e2e8f0;
-    border: none;
-    border-radius: 5px;
-    padding: 3px 9px;
-    font-size: 0.75rem;
+    background: rgba(255, 255, 255, 0.08);
+    color: #E2E8F0;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 12px;
     cursor: pointer;
+    transition: background 0.15s ease;
   }
+
   .copy-btn:hover {
-    background: var(--accent);
-    color: #fff;
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
   }
+
   pre {
-    margin: 0;
     padding: 14px 16px;
     overflow-x: auto;
-    font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
-    font-size: 0.88rem;
-    line-height: 1.5;
+    font-family: "Fira Code", "JetBrains Mono", Consolas, Monaco, monospace;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--code-text);
   }
-  code {
-    font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
-    background: #f1f5f9;
-    color: #0f766e;
-    padding: 2px 5px;
-    border-radius: 4px;
-    font-size: 0.88em;
-  }
-  pre code {
-    background: none;
-    color: inherit;
-    padding: 0;
-  }
-  .kw { color: #38bdf8; }
-  .fn { color: #a7f3d0; }
-  .num { color: #fbbf24; }
-  .str { color: #fca5a5; }
-  .com { color: #94a3b8; font-style: italic; }
 
+  /* Подсветка синтаксиса */
+  .kw { color: #56B6C2; font-weight: 600; }
+  .fn { color: #61AFEF; }
+  .num { color: #D19A66; }
+  .str { color: #98C379; }
+  .cmt { color: #7F848E; font-style: italic; }
+  .const-val { color: #E5C07B; }
+
+  /* Таблицы */
   .table-wrap {
     overflow-x: auto;
     margin: 12px 0 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
   }
+
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.92rem;
-  }
-  th, td {
     text-align: left;
-    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  th {
+    background-color: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 700;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 10px 14px;
     border-bottom: 1px solid var(--border);
     vertical-align: top;
   }
-  th {
-    background: #f1f5f9;
-    font-weight: 600;
-    color: #0f172a;
+
+  tr:last-child td {
+    border-bottom: none;
   }
-  tr:hover td {
-    background: #f8fafc;
+
+  tr:nth-child(even) td {
+    background-color: #FAFBFD;
   }
-  .callout {
-    background: var(--accent-soft);
-    border-left: 4px solid var(--accent);
+
+  /* Плашка заметки */
+  .note {
+    background-color: var(--note-bg);
+    border-left: 4px solid var(--note-border);
+    color: var(--note-text);
     padding: 12px 16px;
-    border-radius: 0 8px 8px 0;
-    margin: 14px 0 0;
-    font-size: 0.94rem;
+    border-radius: 6px;
+    margin-top: 12px;
+    font-size: 14px;
   }
-  .callout.warn {
-    background: var(--warn-bg);
-    border-left-color: var(--warn-border);
+
+  .note strong {
+    color: #422006;
   }
-  ul.clean-list {
-    margin: 8px 0 16px;
-    padding-left: 20px;
+
+  .info-box {
+    background-color: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    color: #0F3D3E;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    font-size: 14px;
   }
-  ul.clean-list li {
-    margin-bottom: 6px;
-  }
-  footer {
-    text-align: center;
-    color: var(--muted);
-    font-size: 0.85rem;
-    margin-top: 24px;
+
+  @media (max-width: 640px) {
+    .hero, .section-card {
+      padding: 18px 16px;
+    }
+    .hero h1 {
+      font-size: 21px;
+    }
   }
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      Arduino (C/C++) <span class="brand-badge">Шпаргалка</span>
+<nav class="navbar">
+  <div class="navbar-inner">
+    <div class="nav-brand">Arduino (C/C++) Шпаргалка</div>
+    <div class="nav-links">
+      <a href="#structure">1. Структура</a>
+      <a href="#types">2. Типы данных</a>
+      <a href="#arrays">3. Массивы</a>
+      <a href="#conditions">4. Условия</a>
+      <a href="#loops">5. Циклы</a>
+      <a href="#builtin">6. Функции</a>
+      <a href="#custom-functions">7. Пользовательские функции</a>
     </div>
-    <nav>
-      <a href="#sec1">1. Структура</a>
-      <a href="#sec2">2. Типы данных</a>
-      <a href="#sec3">3. Массивы</a>
-      <a href="#sec4">4. Условия</a>
-      <a href="#sec5">5. Циклы</a>
-      <a href="#sec6">6. Функции платы</a>
-      <a href="#sec7">7. Пользовательские функции</a>
-    </nav>
   </div>
-</header>
+</nav>
 
 <main class="container">
-  <div class="hero">
+
+  <header class="hero">
     <h1>Краткое руководство по Arduino (C/C++)</h1>
     <p>Типы данных, массивы, условия и ветвления, циклы, встроенные и пользовательские функции</p>
-  </div>
+  </header>
 
-  <!-- 1. Структура -->
-  <section id="sec1">
+  <!-- 1. Базовая структура скетча -->
+  <section id="structure" class="section-card">
     <h2>1. Базовая структура скетча</h2>
-    <p class="lead">Любая программа для Arduino состоит из двух обязательных функций.</p>
+    <p>Любая программа для Arduino состоит из двух обязательных функций.</p>
     <div class="code-block">
       <div class="code-header">
         <span>Arduino C++</span>
         <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
       </div>
       <pre><code><span class="kw">void</span> <span class="fn">setup</span>() {
-  <span class="com">// Выполняется ОДИН РАЗ при включении или нажатии Reset</span>
-  <span class="fn">pinMode</span>(<span class="num">13</span>, OUTPUT);
+  <span class="cmt">// Выполняется ОДИН РАЗ при включении или нажатии Reset</span>
+  <span class="fn">pinMode</span>(<span class="num">13</span>, <span class="const-val">OUTPUT</span>);
   Serial.<span class="fn">begin</span>(<span class="num">9600</span>);
 }
 
 <span class="kw">void</span> <span class="fn">loop</span>() {
-  <span class="com">// Выполняется БЕСКОНЕЧНО по кругу после setup()</span>
-  <span class="fn">digitalWrite</span>(<span class="num">13</span>, HIGH);
+  <span class="cmt">// Выполняется БЕСКОНЕЧНО по кругу после setup()</span>
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, <span class="const-val">HIGH</span>);
   <span class="fn">delay</span>(<span class="num">500</span>);
-  <span class="fn">digitalWrite</span>(<span class="num">13</span>, LOW);
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, <span class="const-val">LOW</span>);
   <span class="fn">delay</span>(<span class="num">500</span>);
 }</code></pre>
     </div>
   </section>
 
-  <!-- 2. Типы данных -->
-  <section id="sec2">
+  <!-- 2. Основные типы данных -->
+  <section id="types" class="section-card">
     <h2>2. Основные типы данных</h2>
-    <p class="lead">Размеры и диапазоны приведены для плат Arduino UNO / Nano (8-битный AVR). На ESP32/STM32 <code>int</code> занимает 4 байта.</p>
+    <p>Размеры и диапазоны приведены для плат Arduino UNO / Nano (8-битный AVR). На ESP32/STM32 <code>int</code> занимает 4 байта.</p>
     <div class="table-wrap">
       <table>
         <thead>
@@ -362,15 +430,15 @@
         </tbody>
       </table>
     </div>
-    <div class="callout">
-      <strong>Модификатор <code>const</code>:</strong> ставьте перед неизменяемыми значениями (<code>const byte LED_PIN = 9;</code>) — это защитит переменную от случайного изменения и сэкономит оперативную память.
+    <div class="note">
+      <strong>Модификатор const:</strong> ставьте перед неизменяемыми значениями (<code>const byte LED_PIN = 9;</code>) — это защитит переменную от случайного изменения и сэкономит оперативную память.
     </div>
   </section>
 
   <!-- 3. Массивы -->
-  <section id="sec3">
+  <section id="arrays" class="section-card">
     <h2>3. Массивы</h2>
-    <p class="lead">Массив хранит набор однотипных значений подряд в памяти. Нумерация элементов (индексы) всегда начинается с <strong>0</strong>.</p>
+    <p>Массив хранит набор однотипных значений подряд в памяти. Нумерация элементов (индексы) всегда начинается с <strong>0</strong>.</p>
 
     <h3>Объявление и обращение</h3>
     <p>Последний индекс всегда равен <code>размер - 1</code>. Выход за границы массива вызывает сбои программы.</p>
@@ -379,16 +447,16 @@
         <span>Arduino C++</span>
         <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
       </div>
-      <pre><code><span class="com">// 1. Объявление с инициализацией</span>
+      <pre><code><span class="cmt">// 1. Объявление с инициализацией</span>
 <span class="kw">int</span> pins[] = {<span class="num">2</span>, <span class="num">4</span>, <span class="num">7</span>, <span class="num">8</span>};
 
-<span class="com">// 2. Пустой массив на 5 элементов</span>
+<span class="cmt">// 2. Пустой массив на 5 элементов</span>
 <span class="kw">int</span> readings[<span class="num">5</span>];
 
-<span class="kw">int</span> first = pins[<span class="num">0</span>];   <span class="com">// 2 (первый элемент)</span>
-pins[<span class="num">2</span>] = <span class="num">10</span>;          <span class="com">// Замена 7 на 10</span>
+<span class="kw">int</span> first = pins[<span class="num">0</span>];   <span class="cmt">// 2 (первый элемент)</span>
+pins[<span class="num">2</span>] = <span class="num">10</span>;          <span class="cmt">// Замена 7 на 10</span>
 
-<span class="com">// Вычисление количества элементов</span>
+<span class="cmt">// Вычисление количества элементов</span>
 <span class="kw">int</span> count = <span class="kw">sizeof</span>(pins) / <span class="kw">sizeof</span>(pins[<span class="num">0</span>]);</code></pre>
     </div>
 
@@ -399,22 +467,22 @@ pins[<span class="num">2</span>] = <span class="num">10</span>;          <span c
         <span>Arduino C++</span>
         <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
       </div>
-      <pre><code><span class="com">// Двумерный массив [строки][столбцы]</span>
+      <pre><code><span class="cmt">// Двумерный массив [строки][столбцы]</span>
 <span class="kw">byte</span> matrix[<span class="num">2</span>][<span class="num">3</span>] = {
   {<span class="num">1</span>, <span class="num">0</span>, <span class="num">1</span>},
   {<span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>}
 };
-<span class="kw">byte</span> val = matrix[<span class="num">1</span>][<span class="num">1</span>]; <span class="com">// 1</span>
+<span class="kw">byte</span> val = matrix[<span class="num">1</span>][<span class="num">1</span>]; <span class="cmt">// 1</span>
 
-<span class="com">// C-строка (в конце автоматически добавляется ' ')</span>
+<span class="cmt">// C-строка (в конце автоматически добавляется '\0')</span>
 <span class="kw">char</span> text[] = <span class="str">"Arduino"</span>;</code></pre>
     </div>
   </section>
 
-  <!-- 4. Условия -->
-  <section id="sec4">
+  <!-- 4. Условия и ветвления -->
+  <section id="conditions" class="section-card">
     <h2>4. Условия и ветвления</h2>
-    <p class="lead">Позволяют программе принимать решения в зависимости от показаний датчиков, состояния кнопок и значений переменных.</p>
+    <p>Позволяют программе принимать решения в зависимости от показаний датчиков, состояния кнопок и значений переменных.</p>
 
     <h3>Операторы сравнения и логические операторы</h3>
     <div class="table-wrap">
@@ -475,14 +543,14 @@ pins[<span class="num">2</span>] = <span class="num">10</span>;          <span c
       <pre><code><span class="kw">int</span> sensor = <span class="fn">analogRead</span>(A0);
 
 <span class="kw">if</span> (sensor &gt; <span class="num">800</span>) {
-  <span class="com">// Выполнится, если значение больше 800</span>
-  <span class="fn">digitalWrite</span>(<span class="num">13</span>, HIGH);
+  <span class="cmt">// Выполнится, если значение больше 800</span>
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, <span class="const-val">HIGH</span>);
 } <span class="kw">else if</span> (sensor &gt; <span class="num">400</span>) {
-  <span class="com">// Выполнится, если от 401 до 800</span>
+  <span class="cmt">// Выполнится, если от 401 до 800</span>
   <span class="fn">analogWrite</span>(<span class="num">9</span>, <span class="num">128</span>);
 } <span class="kw">else</span> {
-  <span class="com">// Выполнится во всех остальных случаях (400 и меньше)</span>
-  <span class="fn">digitalWrite</span>(<span class="num">13</span>, LOW);
+  <span class="cmt">// Выполнится во всех остальных случаях (400 и меньше)</span>
+  <span class="fn">digitalWrite</span>(<span class="num">13</span>, <span class="const-val">LOW</span>);
 }</code></pre>
     </div>
 
@@ -494,13 +562,13 @@ pins[<span class="num">2</span>] = <span class="num">10</span>;          <span c
       </div>
       <pre><code><span class="kw">switch</span> (mode) {
   <span class="kw">case</span> <span class="num">1</span>:
-    <span class="com">// Действие для режима 1</span>
-    <span class="kw">break</span>; <span class="com">// Обязателен, иначе код пойдет в case 2</span>
+    <span class="cmt">// Действие для режима 1</span>
+    <span class="kw">break</span>; <span class="cmt">// Обязателен, иначе код пойдет в case 2</span>
   <span class="kw">case</span> <span class="num">2</span>:
-    <span class="com">// Действие для режима 2</span>
+    <span class="cmt">// Действие для режима 2</span>
     <span class="kw">break</span>;
   <span class="kw">default</span>:
-    <span class="com">// Выполнится, если ни один case не совпал</span>
+    <span class="cmt">// Выполнится, если ни один case не совпал</span>
     <span class="kw">break</span>;
 }</code></pre>
     </div>
@@ -511,19 +579,19 @@ pins[<span class="num">2</span>] = <span class="num">10</span>;          <span c
         <span>Arduino C++</span>
         <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
       </div>
-      <pre><code><span class="com">// условие ? значение_если_истина : значение_если_ложь</span>
+      <pre><code><span class="cmt">// условие ? значение_если_истина : значение_если_ложь</span>
 <span class="kw">int</span> pwm = (<span class="fn">analogRead</span>(A0) &gt; <span class="num">512</span>) ? <span class="num">255</span> : <span class="num">0</span>;</code></pre>
     </div>
 
-    <div class="callout warn">
+    <div class="note">
       <strong>Частая ошибка новичков:</strong> запись <code>if (x = 5)</code> вместо <code>if (x == 5)</code>. Один знак <code>=</code> записывает число 5 в переменную <code>x</code>, и условие всегда срабатывает как истинное.
     </div>
   </section>
 
-  <!-- 5. Циклы -->
-  <section id="sec5">
+  <!-- 5. Циклы и управление ими -->
+  <section id="loops" class="section-card">
     <h2>5. Циклы и управление ими</h2>
-    <p class="lead">Используются для повторения действий и перебора массивов.</p>
+    <p>Используются для повторения действий и перебора массивов.</p>
 
     <h3>Цикл for (счётчик)</h3>
     <div class="code-block">
@@ -531,9 +599,9 @@ pins[<span class="num">2</span>] = <span class="num">10</span>;          <span c
         <span>Arduino C++</span>
         <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
       </div>
-      <pre><code><span class="com">// for (старт; условие; шаг)</span>
+      <pre><code><span class="cmt">// for (старт; условие; шаг)</span>
 <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">4</span>; i++) {
-  <span class="fn">pinMode</span>(pins[i], OUTPUT);
+  <span class="fn">pinMode</span>(pins[i], <span class="const-val">OUTPUT</span>);
 }</code></pre>
     </div>
 
@@ -543,8 +611,8 @@ pins[<span class="num">2</span>] = <span class="num">10</span>;          <span c
         <span>Arduino C++</span>
         <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
       </div>
-      <pre><code><span class="com">// Ждём отпускания кнопки на пине 2</span>
-<span class="kw">while</span> (<span class="fn">digitalRead</span>(<span class="num">2</span>) == LOW) {
+      <pre><code><span class="cmt">// Ждём отпускания кнопки на пине 2</span>
+<span class="kw">while</span> (<span class="fn">digitalRead</span>(<span class="num">2</span>) == <span class="const-val">LOW</span>) {
   <span class="fn">delay</span>(<span class="num">10</span>);
 }</code></pre>
     </div>
@@ -568,16 +636,16 @@ pins[<span class="num">2</span>] = <span class="num">10</span>;          <span c
         <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
       </div>
       <pre><code><span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">10</span>; i++) {
-  <span class="kw">if</span> (i == <span class="num">3</span>) <span class="kw">continue</span>; <span class="com">// Пропустить 3</span>
-  <span class="kw">if</span> (i == <span class="num">7</span>) <span class="kw">break</span>;    <span class="com">// Выйти на 7</span>
+  <span class="kw">if</span> (i == <span class="num">3</span>) <span class="kw">continue</span>; <span class="cmt">// Пропустить 3</span>
+  <span class="kw">if</span> (i == <span class="num">7</span>) <span class="kw">break</span>;    <span class="cmt">// Выйти на 7</span>
 }</code></pre>
     </div>
   </section>
 
-  <!-- 6. Встроенные функции -->
-  <section id="sec6">
+  <!-- 6. Основные встроенные функции Arduino -->
+  <section id="builtin" class="section-card">
     <h2>6. Основные встроенные функции Arduino</h2>
-    <p class="lead">Ключевые функции для работы с портами ввода-вывода, временем, математикой и последовательным портом.</p>
+    <p>Ключевые функции для работы с портами ввода-вывода, временем, математикой и последовательным портом.</p>
     <div class="table-wrap">
       <table>
         <thead>
@@ -676,106 +744,121 @@ pins[<span class="num">2</span>] = <span class="num">10</span>;          <span c
       <pre><code><span class="kw">static unsigned long</span> tmr = <span class="num">0</span>;
 <span class="kw">if</span> (<span class="fn">millis</span>() - tmr &gt;= <span class="num">1000</span>) {
   tmr = <span class="fn">millis</span>();
-  <span class="com">/* действие раз в секунду */</span>
+  <span class="cmt">/* действие раз в секунду */</span>
 }</code></pre>
     </div>
   </section>
 
   <!-- 7. Пользовательские функции -->
-  <section id="sec7">
+  <section id="custom-functions" class="section-card">
     <h2>7. Пользовательские функции (свои функции)</h2>
-    <p class="lead">Помимо встроенных функций, программист может создавать собственные блоки кода. Они объявляются вне <code>setup()</code> и <code>loop()</code> и вызываются по имени в любом месте программы.</p>
+    <p>Помимо встроенных функций Arduino, программист может создавать собственные функции для разбиения сложного скетча на понятные, независимые блоки.</p>
 
-    <h3>Зачем нужны свои функции</h3>
-    <ul class="clean-list">
-      <li><strong>Избавление от дублирования:</strong> повторяющиеся действия (мигание диодом, звуковой сигнал, опрос датчика) пишутся один раз и вызываются одной строкой.</li>
-      <li><strong>Читаемость кода:</strong> <code>loop()</code> превращается в понятный сценарий из логичных шагов вместо длинной «простыни» кода.</li>
-      <li><strong>Удобство отладки:</strong> ошибку проще найти и исправить в одном небольшом блоке, чем в десятках одинаковых фрагментов.</li>
-      <li><strong>Повторное использование:</strong> удачную функцию легко скопировать в другой проект.</li>
-    </ul>
+    <div class="info-box">
+      <strong>Зачем нужны свои функции:</strong>
+      <ul>
+        <li><strong>Устранение дублирования кода:</strong> повторяющееся действие (например, мигание светодиодом или опрос датчика) пишется один раз и вызывается в нужных местах.</li>
+        <li><strong>Читаемость и порядок:</strong> функция <code>loop()</code> становится компактной и отражает общую логику работы устройства вместо десятков строк деталей.</li>
+        <li><strong>Упрощение отладки и правки:</strong> если нужно изменить алгоритм расчёта, достаточно поправить его в одном месте внутри функции.</li>
+        <li><strong>Повторное использование:</strong> удачную функцию легко скопировать в другой проект.</li>
+      </ul>
+    </div>
 
-    <h3>Синтаксис и примеры</h3>
-    <p>Функция может просто выполнять действие (тип <code>void</code>) или вычислять и возвращать результат (<code>int</code>, <code>float</code>, <code>bool</code> и др.) с помощью оператора <code>return</code>.</p>
+    <h3>Синтаксис создания и вызова</h3>
+    <p>Функция объявляется вне <code>setup()</code> и <code>loop()</code> (обычно в самом низу скетча). При объявлении указываются <strong>тип возвращаемого значения</strong>, <strong>имя</strong> и <strong>параметры</strong> в скобках.</p>
     <div class="code-block">
       <div class="code-header">
         <span>Arduino C++</span>
         <button class="copy-btn" onclick="copyCode(this)">Копировать</button>
       </div>
-      <pre><code><span class="com">// 1. Функция без возврата значения (void) с параметрами</span>
-<span class="kw">void</span> <span class="fn">blinkLed</span>(<span class="kw">byte</span> pin, <span class="kw">int</span> pauseMs) {
-  <span class="fn">digitalWrite</span>(pin, HIGH);
-  <span class="fn">delay</span>(pauseMs);
-  <span class="fn">digitalWrite</span>(pin, LOW);
-  <span class="fn">delay</span>(pauseMs);
-}
-
-<span class="com">// 2. Функция с возвратом результата (тип float)</span>
-<span class="kw">float</span> <span class="fn">readVoltage</span>(<span class="kw">byte</span> analogPin) {
-  <span class="kw">int</span> raw = <span class="fn">analogRead</span>(analogPin);
-  <span class="kw">return</span> raw * (<span class="num">5.0</span> / <span class="num">1023.0</span>); <span class="com">// Возврат значения и выход из функции</span>
-}
-
-<span class="kw">void</span> <span class="fn">setup</span>() {
-  <span class="fn">pinMode</span>(<span class="num">13</span>, OUTPUT);
+      <pre><code><span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(<span class="num">13</span>, <span class="const-val">OUTPUT</span>);
   Serial.<span class="fn">begin</span>(<span class="num">9600</span>);
 }
 
 <span class="kw">void</span> <span class="fn">loop</span>() {
-  <span class="fn">blinkLed</span>(<span class="num">13</span>, <span class="num">200</span>);               <span class="com">// Вызов действия</span>
-  <span class="kw">float</span> v = <span class="fn">readVoltage</span>(A0);       <span class="com">// Сохранение результата в переменную</span>
-  Serial.<span class="fn">println</span>(v);
+  <span class="cmt">// 1. Вызов функции, которая просто выполняет действие</span>
+  <span class="fn">blinkLed</span>(<span class="num">13</span>, <span class="num">200</span>, <span class="num">3</span>);
+
+  <span class="cmt">// 2. Вызов функции, которая вычисляет и возвращает результат</span>
+  <span class="kw">float</span> volts = <span class="fn">readVoltage</span>(A0);
+  Serial.<span class="fn">println</span>(volts);
+  <span class="fn">delay</span>(<span class="num">1000</span>);
+}
+
+<span class="cmt">// Функция без возврата результата (void): мигает пином count раз</span>
+<span class="kw">void</span> <span class="fn">blinkLed</span>(<span class="kw">byte</span> pin, <span class="kw">int</span> pauseMs, <span class="kw">byte</span> count) {
+  <span class="kw">for</span> (<span class="kw">byte</span> i = <span class="num">0</span>; i &lt; count; i++) {
+    <span class="fn">digitalWrite</span>(pin, <span class="const-val">HIGH</span>);
+    <span class="fn">delay</span>(pauseMs);
+    <span class="fn">digitalWrite</span>(pin, <span class="const-val">LOW</span>);
+    <span class="fn">delay</span>(pauseMs);
+  }
+}
+
+<span class="cmt">// Функция с возвратом значения (float): переводит АЦП в Вольты</span>
+<span class="kw">float</span> <span class="fn">readVoltage</span>(<span class="kw">byte</span> analogPin) {
+  <span class="kw">int</span> raw = <span class="fn">analogRead</span>(analogPin);
+  <span class="kw">float</span> voltage = raw * (<span class="num">5.0</span> / <span class="num">1023.0</span>);
+  <span class="kw">return</span> voltage; <span class="cmt">// Возвращает результат и сразу завершает функцию</span>
 }</code></pre>
     </div>
 
-    <h3>Ключевые правила</h3>
+    <h3>Основные правила работы со своими функциями</h3>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>Элемент</th>
             <th>Правило и назначение</th>
+            <th>Пример</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>Тип возврата</td>
-            <td>Если функция ничего не возвращает, пишется <code>void</code>. Иначе указывается тип данных результата (<code>int</code>, <code>float</code>, <code>bool</code>).</td>
+            <td>Тип <code>void</code></td>
+            <td>Используется, если функция только выполняет действие (включает реле, выводит текст) и не возвращает число.</td>
+            <td><code>void alarmOn() { ... }</code></td>
           </tr>
           <tr>
-            <td>Параметры</td>
-            <td>Перечисляются в скобках с указанием типа каждого аргумента: <code>(byte pin, int count)</code>. Если параметров нет, скобки оставляют пустыми <code>()</code>.</td>
+            <td>Возврат значения (<code>return</code>)</td>
+            <td>Если перед именем указан тип (<code>int</code>, <code>float</code>, <code>bool</code>), функция обязана вернуть значение этого типа через <code>return</code>.</td>
+            <td><code>bool isHot(int t) { return t &gt; 40; }</code></td>
           </tr>
           <tr>
-            <td>Оператор <code>return</code></td>
-            <td>Передаёт итоговое значение в место вызова и сразу завершает работу функции. В <code>void</code>-функциях может использоваться без значения (<code>return;</code>) для досрочного выхода.</td>
+            <td>Параметры (аргументы)</td>
+            <td>Входные данные, передаваемые в функцию. Если параметров нет, скобки оставляют пустыми <code>()</code>.</td>
+            <td><code>void setMotor(byte pin, int speed)</code></td>
           </tr>
           <tr>
-            <td>Область видимости</td>
-            <td>Переменные, созданные внутри функции, являются <strong>локальными</strong> — они существуют только во время её выполнения и не видны в остальном коде.</td>
-          </tr>
-          <tr>
-            <td>Где размещать</td>
-            <td>В Arduino IDE свои функции можно писать как выше <code>setup()</code>, так и в самом низу скетча после <code>loop()</code> — компилятор сам создаёт прототипы.</td>
+            <td>Локальные переменные</td>
+            <td>Переменные, созданные внутри функции, видны только внутри неё и удаляются после её завершения.</td>
+            <td><code>int raw = analogRead(A0);</code></td>
           </tr>
         </tbody>
       </table>
     </div>
+
+    <div class="note">
+      <strong>Важно:</strong> в Arduino IDE прототипы функций создаются автоматически, поэтому свои функции можно размещать ниже <code>loop()</code>. Но в классическом C/C++ (или при работе в PlatformIO / VS Code) функцию нужно объявить выше места её вызова или прописать её прототип в начале файла.
+    </div>
   </section>
 
-  <footer>
-    Краткая шпаргалка по программированию плат Arduino (C/C++)
-  </footer>
 </main>
 
 <script>
-function copyCode(btn) {
-  const code = btn.closest('.code-block').querySelector('pre').innerText;
-  navigator.clipboard.writeText(code).then(() => {
-    const old = btn.innerText;
-    btn.innerText = 'Скопировано!';
-    setTimeout(() => btn.innerText = old, 1500);
-  });
-}
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    const text = pre.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btn.textContent;
+      btn.textContent = 'Скопировано!';
+      setTimeout(() => {
+        btn.textContent = original;
+      }, 1500);
+    });
+  }
 </script>
+
 </body>
 </html>
